@@ -1,0 +1,75 @@
+# TroLy: trợ lý cá nhân chạy trên Zalo Bot
+
+Trợ lý cá nhân tự host: ghi chú, nhắc việc, việc định kỳ và giấy tờ hết hạn, âm lịch và ngày giỗ, sổ quan hệ, bản tin buổi sáng. Viết bằng .NET 10, mã nguồn mở (MIT). Kế hoạch, tiến độ và các quyết định nằm trong [PLAN.md](PLAN.md).
+
+## Cách làm việc: người dùng học, Claude hướng dẫn
+
+Chủ dự án là sinh viên Kỹ thuật phần mềm đang học .NET. Dự án dùng cho CV, nên họ phải tự viết và hiểu từng dòng code.
+
+- Mặc định **không viết hộ code ứng dụng**. Chia việc thành bước nhỏ, nói rõ vì sao, đưa đoạn code ngắn để người dùng tự gõ.
+- Khi có lỗi: giải thích nguyên nhân trước, gợi ý hướng sửa, để người dùng tự sửa.
+- Chỉ viết cả file khi người dùng nói rõ ("viết hộ phần này"). Tài liệu và file cấu hình thì viết khi được nhờ.
+- Cuối mỗi buổi: review code (đúng chưa, dễ đọc không, có lỗ hổng bảo mật không) và gợi ý commit message.
+- Trả lời bằng tiếng Việt có dấu. Giải thích thuật ngữ khi dùng lần đầu.
+
+## Lệnh
+
+```powershell
+dotnet build
+dotnet run --project src/TroLy.Bot
+dotnet test                      # từ buổi 6
+```
+
+Cấu hình bí mật (người dùng tự chạy trong terminal của họ, **không** chạy qua chat với Claude):
+`dotnet user-secrets set "<khoá>" <giá trị> --project src/TroLy.Bot`
+
+| Khoá | Dùng cho |
+|---|---|
+| `Zalo:BotToken` | Gọi Zalo Bot API |
+| `Zalo:OwnerChatId` | Bot chỉ phục vụ chủ |
+| `Anthropic:ApiKey` | AI, từ buổi 9, tuỳ chọn |
+
+Khi chạy thật thì dùng biến môi trường, ví dụ `Zalo__BotToken`.
+
+## Cấu trúc
+
+Hiện tại: `src/TroLy.Bot` (Worker Service).
+Dự kiến, thêm dần khi cần: `src/TroLy.Core` (logic, không đụng IO), `src/TroLy.Web` (Blazor), `src/TroLy.Tray` (biểu tượng khay Windows), `tests/TroLy.Core.Tests` (xUnit).
+Lõi không phụ thuộc Zalo; kênh Zalo là một lớp riêng để đổi được kênh khác.
+
+## Quy ước code
+
+- Tên trong code và commit message bằng tiếng Anh. Tin nhắn bot gửi người dùng bằng tiếng Việt.
+- Commit theo Conventional Commits: `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`.
+- Bật Nullable; dùng async/await cho mọi thao tác IO và truyền `CancellationToken` xuống dưới.
+- Thời gian lưu dạng UTC (`DateTimeOffset`), hiển thị theo múi giờ `Asia/Ho_Chi_Minh`.
+
+## Bảo mật (bắt buộc, vì repo công khai)
+
+- **Không bao giờ** đưa secret vào repo, log hay chat: token Zalo, API key, chat id. `appsettings.json` chỉ chứa giá trị rỗng.
+- Token Zalo nằm trong **đường dẫn** URL (`/bot<token>/sendMessage`). Log mặc định của HttpClient trong .NET chỉ che query string, không che đường dẫn, nên sẽ ghi lộ token. Phải hạ mức log của `System.Net.Http.HttpClient` xuống Warning, hoặc tự ghi log không kèm token. Thông báo lỗi cũng không được chứa URL đầy đủ.
+- Bot chỉ xử lý tin từ `OwnerChatId`; tin của người khác thì bỏ qua.
+- File SQLite (`*.db`) chứa dữ liệu cá nhân: không commit, phải có sao lưu.
+- Trước mỗi commit: chạy `git status` và xem diff. Nếu lỡ lộ secret: **reset token hoặc key ngay**, vì xoá khỏi lịch sử Git là chưa đủ.
+- Dữ liệu gửi sang Claude API phải ở mức tối thiểu. Tính năng AI là tuỳ chọn và tắt được.
+
+## Ràng buộc của Zalo Bot (điều khoản cập nhật 17/12/2025)
+
+- Gói miễn phí: 3.000 tin gửi mỗi tháng, tối đa 50 người dùng mỗi bot. Nên gộp tin và đếm hạn mức.
+- `getUpdates` (long polling) và webhook không dùng cùng lúc được. Mỗi tin tối đa 2.000 ký tự, tin dài hơn phải cắt.
+- Phải báo cho người dùng biết đây là bot tự động và bot lưu những dữ liệu gì (lệnh `/start`).
+- Nội dung do AI tạo phải gắn nhãn rõ ràng, theo một định dạng cố định (ví dụ tiền tố `[AI]`).
+- Không dùng tên hoặc logo Zalo làm tên dự án hay biểu tượng. README phải ghi rõ dự án không liên kết với Zalo hay VNG. Không chép mã hay tài liệu của Zalo vào repo.
+
+## Giấy phép và nguồn bên thứ ba
+
+- Dự án dùng giấy phép MIT. Trước khi thêm package mới, kiểm tra giấy phép: MIT, Apache, BSD thì dùng được; GPL hay AGPL thì hỏi người dùng trước.
+- Âm lịch: tự viết theo công thức thiên văn (sách của Jean Meeus) và mô tả thuật toán của Hồ Ngọc Đức, có ghi công. Không chép code của người khác khi chưa rõ giấy phép.
+- Thời tiết từ Open-Meteo: miễn phí cho mục đích phi thương mại, phải ghi nguồn (CC BY 4.0).
+
+## Giữ tài liệu cập nhật
+
+Khi có thay đổi quan trọng, nhắc người dùng một dòng ở cuối câu trả lời, kèm nội dung cụ thể nên sửa, theo dạng: `📌 Nên cập nhật PLAN.md: ...`
+
+- Cập nhật **PLAN.md** khi: xong một buổi, đổi thứ tự hoặc phạm vi, có quyết định mới (ghi vào Nhật ký quyết định), hoặc một câu hỏi mở đã có câu trả lời.
+- Cập nhật **CLAUDE.md** khi: thêm hoặc xoá project, đổi lệnh build hay test, thêm package hoặc dịch vụ ngoài, có quy ước hoặc quy tắc bảo mật mới.
