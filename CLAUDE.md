@@ -12,6 +12,20 @@ Chủ dự án là sinh viên Kỹ thuật phần mềm đang học .NET. Dự �
 - Cuối mỗi buổi: review code (đúng chưa, dễ đọc không, có lỗ hổng bảo mật không) và gợi ý commit message.
 - Trả lời bằng tiếng Việt có dấu. Giải thích thuật ngữ khi dùng lần đầu.
 
+### Trình bày hướng dẫn để người dùng không phải kéo lên tìm
+
+- Đầu mỗi buổi: viết toàn bộ hướng dẫn vào `docs/lessons/buoi-NN.md`, mỗi bước có checkbox `- [ ]`. Người dùng mở file này song song với chat. Đồng thời dán hướng dẫn vào chat.
+- Khi người dùng báo xong một bước: tick `- [x]` bước đó trong file buổi.
+- Mỗi câu trả lời giữa buổi (hỏi lỗi, hỏi khái niệm…) phải **kết thúc** bằng khối sau:
+
+  ```
+  ---
+  📍 Đang ở: Buổi N, bước X: <tên bước>
+  ▶️ Làm tiếp: <dán lại đầy đủ hướng dẫn của bước cần làm tiếp, gồm cả lệnh và code>
+  ⏭️ Còn lại: <các bước sau đó, mỗi bước một dòng>
+  ```
+- Nếu không rõ người dùng đang ở bước nào: xem checkbox trong file buổi và `git status`, rồi hỏi lại một câu ngắn.
+
 ## Lệnh
 
 ```powershell

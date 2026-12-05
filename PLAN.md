@@ -1,6 +1,6 @@
 # Kế hoạch TroLy
 
-Cập nhật lần cuối: 2026-12-03
+Cập nhật lần cuối: 2026-12-05
 
 ## Mục tiêu
 
@@ -21,8 +21,8 @@ Cập nhật lần cuối: 2026-12-03
 
 | Buổi | Nội dung | Xong khi | Trạng thái |
 |---|---|---|---|
-| 0 | Chuẩn bị: tạo bot Zalo, solution, user-secrets, Git | `getMe` trả về ok, bot nhắn được cho bạn, có commit đầu tiên | ⏳ Đang làm |
-| 1 | C# cơ bản: tạo `TroLy.Core` và một app console để thử | Thêm và xem được ghi chú trong bộ nhớ | ☐ |
+| 0 | Chuẩn bị: tạo bot Zalo, solution, user-secrets, Git | `getMe` trả về ok, bot nhắn được cho bạn, có commit đầu tiên | ✅ 2026-12-05 |
+| 1 | C# cơ bản: tạo `TroLy.Core` và một app console để thử | Thêm và xem được ghi chú trong bộ nhớ | ⏳ Đang làm |
 | 2 | Lưu dữ liệu bằng EF Core + SQLite | Tắt app bật lại, dữ liệu vẫn còn | ☐ |
 | 3 | Bot Zalo đầu tiên: HttpClient, long polling, che token khỏi log | Nhắn "hi", bot trả lời; log không có token | ☐ |
 | 4 | Ghi chú qua Zalo, lệnh `/start` (báo đây là bot và bot lưu dữ liệu gì) | `note`, `/ds`, `/xoa` chạy được từ điện thoại | ☐ |
@@ -61,15 +61,18 @@ Cập nhật lần cuối: 2026-12-03
 | 2026-12-03 | Tên dự án không chứa chữ "Zalo" | Điều khoản Zalo Bot cấm dùng tên thương mại khi chưa được phép bằng văn bản |
 | 2026-12-03 | Để repo riêng tư đến hết buổi 5 | Lúc đó mới có thứ chạy được để khoe, và đã quen cách giữ secret |
 | 2026-12-03 | Widget: biểu tượng trên khay Windows (buổi 13); widget Android để xa | Bạn dùng Android; khay Windows làm được bằng .NET và dễ nhất |
+| 2026-12-05 | Repo GitHub tên `ZL_Assistant`, để riêng tư; bot tên "Bot zlAssistant", gói Basic (miễn phí) | Tên không chứa chữ "Zalo"; gói Basic đủ để học và dùng cá nhân |
+| 2026-12-05 | Token và chat id cất trong user-secrets (`Zalo:BotToken`, `Zalo:OwnerChatId`) | Nằm ngoài repo, không lọt lên GitHub |
 
 ## Câu hỏi mở
 
-- [ ] Zalo Bot có tự nhắn được cho bạn sau hơn 24 giờ im lặng không? → làm thí nghiệm ở buổi 0
+- [ ] Zalo Bot có tự nhắn được cho bạn sau hơn 24 giờ im lặng không? → thí nghiệm bắt đầu 2026-12-05 (từ lúc này không nhắn cho bot); chạy thử `sendMessage` từ 2026-12-06 trở đi
+- [ ] Tin nhắn gửi cho bot *trước khi* gọi `getUpdates` có được Zalo giữ lại không? (lần thử đầu nhận về 408, chỉ thấy tin gửi trong lúc đang chờ) → kiểm chứng ở buổi 3
 - [ ] 3.000 tin mỗi tháng có đủ dùng không? Gói Pro 129.000đ/tháng đang "sắp ra mắt", chưa rõ hạn mức
 - [ ] Code âm lịch của Hồ Ngọc Đức dùng giấy phép gì? → kiểm tra ở buổi 7
 - [ ] Luật Bảo vệ dữ liệu cá nhân (91/2025/QH15) có miễn trừ cho mục đích cá nhân, gia đình không? Gửi dữ liệu sổ quan hệ sang Claude API (ra nước ngoài) cần lưu ý gì? → tra ở buổi 8 và 9
 - [ ] Buổi 9 dùng model Claude nào? (dự kiến Haiku 5.5 vì rẻ; bạn quyết định)
-- [ ] Tên cuối cùng của repo trên GitHub?
+- [x] Tên cuối cùng của repo trên GitHub? → `ZL_Assistant` (2026-12-05)
 
 ## Rủi ro
 
