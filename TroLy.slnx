@@ -1,5 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/TroLy.Bot/TroLy.Bot.csproj" />
+    <Project Path="src/TroLy.Cli/TroLy.Cli.csproj" />
+    <Project Path="src/TroLy.Core/TroLy.Core.csproj" />
   </Folder>
 </Solution>
