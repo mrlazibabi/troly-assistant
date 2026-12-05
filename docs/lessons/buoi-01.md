@@ -8,7 +8,7 @@ Khoảng 1,5 giờ. Đánh dấu `[x]` khi xong mỗi bước để biết mình
 
 ---
 
-## - [ ] Bước 0: Lưu thay đổi của PLAN.md, rồi tạo nhánh mới
+## - [x] Bước 0: Lưu thay đổi của PLAN.md, rồi tạo nhánh mới
 
 ```powershell
 git add PLAN.md CLAUDE.md docs
@@ -20,7 +20,7 @@ git switch -c feat/notes-core
 - Bạn commit các file tài liệu trên `main` trước, để nhánh mới bắt đầu từ trạng thái sạch.
 - **Nhánh (branch)** là một bản làm việc riêng. Bạn thử nghiệm thoải mái mà `main` không bị ảnh hưởng. Xong việc thì gộp vào `main` qua Pull Request.
 
-## - [ ] Bước 1: Tạo 2 project mới
+## - [x] Bước 1: Tạo 2 project mới
 
 ```powershell
 dotnet new classlib -n TroLy.Core -o src/TroLy.Core
@@ -48,7 +48,7 @@ public record Note(int Id, string Text, DateTimeOffset CreatedAt);
 - **`DateTimeOffset`**: thời điểm kèm múi giờ, đúng quy ước "lưu UTC" trong CLAUDE.md.
 - **`namespace ...;`** (file-scoped): cả file thuộc namespace này mà không cần bọc thêm `{ }`.
 
-## - [ ] Bước 3: Class `NoteBook`
+## - [x] Bước 3: Class `NoteBook`
 
 Tạo file `src/TroLy.Core/Notes/NoteBook.cs`:
 
@@ -79,14 +79,14 @@ public class NoteBook
 - **`throw`** khi đầu vào rỗng: lõi không tin dữ liệu từ bên ngoài, dù đến từ console hay Zalo.
 - **`AsReadOnly()`**: bên ngoài chỉ đọc được. Muốn thêm thì phải đi qua `Add`, nơi đã có kiểm tra.
 
-### - [ ] 🧩 Bài tập 1: bạn tự viết trong `NoteBook`
+### - [x] 🧩 Bài tập 1: bạn tự viết trong `NoteBook`
 
 - `public bool Remove(int id)`: xoá theo Id; trả `true` nếu có xoá, `false` nếu không tìm thấy.
   *Gợi ý:* `List<T>.RemoveAll(...)` nhận một lambda và trả về số phần tử đã xoá.
 - `public IReadOnlyList<Note> Search(string keyword)`: tìm ghi chú chứa từ khoá, không phân biệt hoa thường.
   *Gợi ý:* LINQ `.Where(n => ...)`, `string.Contains(keyword, StringComparison.OrdinalIgnoreCase)`, cuối cùng gọi `.ToList()`.
 
-## - [ ] Bước 4: App console
+## - [x] Bước 4: App console
 
 Thay toàn bộ nội dung `src/TroLy.Cli/Program.cs`:
 
@@ -126,7 +126,7 @@ while (true)
 - **`line["note ".Length..]`**: cú pháp range, lấy phần chuỗi từ sau chữ `note ` đến hết.
 - **`$"..."`**: chuỗi nội suy, chèn giá trị biến vào giữa chuỗi.
 
-### - [ ] 🧩 Bài tập 2: thêm lệnh `xoa <số>` và `tim <từ khoá>`
+### - [x] 🧩 Bài tập 2: thêm lệnh `xoa <số>` và `tim <từ khoá>`
 
 Gọi tới hai hàm bạn viết ở bài tập 1.
 *Gợi ý:* `int.TryParse(..., out var id)` để đổi chữ thành số. Người dùng gõ `xoa abc` thì app báo lỗi, không được crash. Nhớ sửa dòng liệt kê lệnh ở đầu chương trình.
