@@ -30,6 +30,7 @@ Chủ dự án là sinh viên Kỹ thuật phần mềm đang học .NET. Dự �
 
 ```powershell
 dotnet build
+dotnet run --project src/TroLy.Cli   # app console để thử phần lõi
 dotnet run --project src/TroLy.Bot
 dotnet test                      # từ buổi 6
 ```
@@ -47,8 +48,14 @@ Khi chạy thật thì dùng biến môi trường, ví dụ `Zalo__BotToken`.
 
 ## Cấu trúc
 
-Hiện tại: `src/TroLy.Bot` (Worker Service).
-Dự kiến, thêm dần khi cần: `src/TroLy.Core` (logic, không đụng IO), `src/TroLy.Web` (Blazor), `src/TroLy.Tray` (biểu tượng khay Windows), `tests/TroLy.Core.Tests` (xUnit).
+Hiện tại:
+- `src/TroLy.Core`: thư viện lõi, không đụng IO. Namespace `TroLy.Core.Notes`: `Note` (record), `NoteBook` (Add, GetAll, Remove, Search; tìm không phân biệt hoa thường và dấu).
+- `src/TroLy.Cli`: app console gọi vào Core (lệnh `note`, `ds`, `tim`, `xoa`, `thoat`), dùng để thử lõi.
+- `src/TroLy.Bot`: Worker Service, hiện vẫn là code mẫu của template (bot thật làm ở buổi 3).
+
+Dự kiến, thêm dần khi cần: `src/TroLy.Web` (Blazor), `src/TroLy.Tray` (biểu tượng khay Windows), `tests/TroLy.Core.Tests` (xUnit).
+
+Quy trình Git: mỗi buổi một nhánh `feat/...`, gộp vào `main` qua Pull Request.
 Lõi không phụ thuộc Zalo; kênh Zalo là một lớp riêng để đổi được kênh khác.
 
 ## Quy ước code
@@ -80,6 +87,10 @@ Lõi không phụ thuộc Zalo; kênh Zalo là một lớp riêng để đổi �
 - Dự án dùng giấy phép MIT. Trước khi thêm package mới, kiểm tra giấy phép: MIT, Apache, BSD thì dùng được; GPL hay AGPL thì hỏi người dùng trước.
 - Âm lịch: tự viết theo công thức thiên văn (sách của Jean Meeus) và mô tả thuật toán của Hồ Ngọc Đức, có ghi công. Không chép code của người khác khi chưa rõ giấy phép.
 - Thời tiết từ Open-Meteo: miễn phí cho mục đích phi thương mại, phải ghi nguồn (CC BY 4.0).
+- Icon, font, ảnh (biểu tượng khay ở buổi 13, ảnh trong README): chỉ dùng loại có giấy phép mở (ví dụ Fluent UI System Icons, Lucide) và ghi nguồn. Không lấy ảnh hay icon trôi nổi trên mạng.
+- README và tài liệu không đưa ra tuyên bố không chứng minh được ("an toàn tuyệt đối", "chính thức").
+- Thu thập tối thiểu: không thêm trường dữ liệu "cho chắc". Không lưu dữ liệu nhạy cảm như số CCCD, mật khẩu, số tài khoản.
+- Dự án phi thương mại. Nếu có đề xuất thêm thanh toán, tài khoản cho người khác, hay theo dõi người dùng: dừng lại, nhắc người dùng rằng nghĩa vụ pháp lý sẽ thay đổi (xem Nhật ký quyết định trong PLAN.md).
 
 ## Giữ tài liệu cập nhật
 
