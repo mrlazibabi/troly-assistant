@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TroLy.Core\TroLy.Core.csproj" />
+    <ProjectReference Include="..\TroLy.Infrastructure\TroLy.Infrastructure.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

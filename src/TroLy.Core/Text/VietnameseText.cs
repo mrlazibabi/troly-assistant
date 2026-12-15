@@ -4,7 +4,7 @@ using System.Text;
 
 namespace TroLy.Core.Text;
 
-public class VietnameseText
+public static class VietnameseText
 {
     public static string RemoveDiacritics(string input)
     {

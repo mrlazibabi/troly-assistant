@@ -44,7 +44,7 @@ git commit -m "refactor: move Note to its own file, tidy CLI commands"
 
 Đây là commit `refactor:`, tức sửa lại cách viết code mà không đổi chức năng. Tách riêng commit này để người review biết phần nào là dọn dẹp, phần nào là tính năng mới.
 
-## - [ ] Bước 1: Tách hàm bỏ dấu ra class dùng chung
+## - [x] Bước 1: Tách hàm bỏ dấu ra class dùng chung
 
 Hàm `RemoveVietnameseDiacritics` đang là `private static` trong `NoteBook`. Buổi này repository SQLite cũng cần nó, và buổi 8 sổ quan hệ cũng cần. Vì vậy ta tách nó ra một class riêng.
 
@@ -69,7 +69,7 @@ public static class VietnameseText
 
 Sau đó xoá hàm cũ trong `NoteBook.cs`, sửa chỗ gọi thành `VietnameseText.RemoveDiacritics(...)`, và thêm `using TroLy.Core.Text;` ở đầu file. Chạy `dotnet build` để chắc mọi thứ vẫn ổn.
 
-## - [ ] Bước 2: Interface `INoteRepository` trong Core
+## - [x] Bước 2: Interface `INoteRepository` trong Core
 
 Tạo file `src/TroLy.Core/Notes/INoteRepository.cs`:
 
