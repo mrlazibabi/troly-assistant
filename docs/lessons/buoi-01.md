@@ -34,7 +34,7 @@ Sau đó xoá file `src/TroLy.Core/Class1.cs`.
 - **classlib** (class library) là thư viện: chứa code nhưng không tự chạy được. Project khác phải tham chiếu tới nó để dùng.
 - **reference**: cho `TroLy.Cli` dùng được các class trong `TroLy.Core`. Chiều ngược lại thì không: Core không biết gì về Cli. Đó là điều ta muốn.
 
-## - [ ] Bước 2: Kiểu dữ liệu `Note`
+## - [x] Bước 2: Kiểu dữ liệu `Note`
 
 Tạo file `src/TroLy.Core/Notes/Note.cs`:
 

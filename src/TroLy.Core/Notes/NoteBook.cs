@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using TroLy.Core.Text;
 
 namespace TroLy.Core.Notes;
 
@@ -27,29 +28,9 @@ public class NoteBook
         if (string.IsNullOrWhiteSpace(keyword))
             throw new ArgumentException("Keyword must not be empty!", nameof(keyword));
 
-        string normalizedKeyword = RemoveVietnameseDiacritics(keyword).ToLowerInvariant();
+        string normalizedKeyword = VietnameseText.RemoveDiacritics(keyword).ToLowerInvariant();
 
-        return _notes.Where(n => RemoveVietnameseDiacritics(n.Text).ToLowerInvariant().Contains(normalizedKeyword)).ToList();
+        return _notes.Where(n =>  VietnameseText.RemoveDiacritics(n.Text).ToLowerInvariant().Contains(normalizedKeyword)).ToList();
     }
-    private static string RemoveVietnameseDiacritics(string input)
-    {
-        if (string.IsNullOrWhiteSpace(input))
-            return input;
-
-        var normalizedString = input.Normalize(NormalizationForm.FormD);
-        var stringBuilder = new StringBuilder();
-
-        foreach (var c in normalizedString)
-        {
-            var unicodeCategory = CharUnicodeInfo.GetUnicodeCategory(c);
-            if (unicodeCategory != UnicodeCategory.NonSpacingMark)
-            {
-                stringBuilder.Append(c);
-            }
-        }
-
-        return stringBuilder.ToString().Normalize(NormalizationForm.FormC)
-                                       .Replace("đ", "d")
-                                       .Replace("Đ", "D");
-    }
+    
 }

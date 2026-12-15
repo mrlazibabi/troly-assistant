@@ -23,7 +23,7 @@ Core chỉ **khai báo** "cần một nơi lưu ghi chú" bằng `INoteRepositor
 
 ## Phần A
 
-## - [ ] Bước 0: Tạo nhánh mới và dọn 3 điểm còn sót từ buổi 1
+## - [x] Bước 0: Tạo nhánh mới và dọn 3 điểm còn sót từ buổi 1
 
 ```powershell
 git switch main
