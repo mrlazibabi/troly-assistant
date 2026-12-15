@@ -3,7 +3,6 @@ using System.Text;
 
 namespace TroLy.Core.Notes;
 
-public record Note(int Id, string Text, DateTimeOffset CreatedAt);
 
 public class NoteBook
 {

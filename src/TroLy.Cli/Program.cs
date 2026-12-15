@@ -4,7 +4,7 @@ using TroLy.Core.Notes;
 Console.OutputEncoding = Encoding.UTF8;
 Console.InputEncoding = Encoding.UTF8;
 var notes = new NoteBook();
-Console.WriteLine("TroLy Cli, Lệnh: note <nội dung> | ds | tim<keyword> | xoa<id> | thoat");
+Console.WriteLine("TroLy Cli. Lệnh: note <nội dung> | ds | tim <từ khoá> | xoa <số> | thoat");
 
 while (true)
 {
@@ -40,7 +40,7 @@ while (true)
             }
         }
     }
-    else if (line.StartsWith("xoa"))
+    else if (line.StartsWith("xoa "))
     {
         var idStr = line["xoa".Length..].Trim();
         if (int.TryParse(idStr, out int id))

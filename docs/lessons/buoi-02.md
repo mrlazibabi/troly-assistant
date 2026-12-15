@@ -98,9 +98,11 @@ Remove-Item src/TroLy.Infrastructure/Class1.cs
 dotnet sln add src/TroLy.Infrastructure
 dotnet add src/TroLy.Infrastructure reference src/TroLy.Core
 dotnet add src/TroLy.Cli reference src/TroLy.Infrastructure
-dotnet add src/TroLy.Infrastructure package Microsoft.EntityFrameworkCore.Sqlite
-dotnet add src/TroLy.Infrastructure package Microsoft.EntityFrameworkCore.Design
+dotnet add src/TroLy.Infrastructure package Microsoft.EntityFrameworkCore.Sqlite --version 10.0.16
+dotnet add src/TroLy.Infrastructure package Microsoft.EntityFrameworkCore.Design --version 10.0.16
 ```
+
+⚠️ **Bắt buộc ghi `--version 10.0.16`.** Không ghi thì NuGet lấy bản mới nhất là EF Core 11, mà bản này chỉ chạy trên .NET 11. Dự án mình dùng .NET 10, nên sẽ báo lỗi `NU1202`. Ta ở lại .NET 10 vì đây là bản LTS (hỗ trợ dài hạn, 3 năm); .NET 11 là bản STS, chỉ được hỗ trợ ngắn hạn. Quy tắc: **phiên bản EF Core phải cùng số đầu với .NET** (10 đi với 10).
 
 Gõ cẩn thận chữ hoa: `TroLy.Infrastructure`. Nhớ chuyện `cli` ở buổi 1.
 
