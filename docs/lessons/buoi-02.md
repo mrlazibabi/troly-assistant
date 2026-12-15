@@ -90,7 +90,7 @@ public interface INoteRepository
 - **Hậu tố `Async`**: quy ước đặt tên cho hàm trả về `Task`.
 - **`CancellationToken ct = default`**: cho phép huỷ giữa chừng, ví dụ khi tắt bot. `= default` nghĩa là không truyền cũng được.
 
-## - [ ] Bước 3: Project Infrastructure và package EF Core
+## - [x] Bước 3: Project Infrastructure và package EF Core
 
 ```powershell
 dotnet new classlib -n TroLy.Infrastructure -o src/TroLy.Infrastructure
@@ -111,7 +111,7 @@ Gõ cẩn thận chữ hoa: `TroLy.Infrastructure`. Nhớ chuyện `cli` ở bu�
 - **`.Design`**: công cụ để tạo migration, dùng ở bước 6.
 - **Giấy phép:** cả hai package dùng MIT, hợp với quy tắc trong CLAUDE.md.
 
-## - [ ] Bước 4: `TroLyDbContext` và nơi đặt file dữ liệu
+## - [x] Bước 4: `TroLyDbContext` và nơi đặt file dữ liệu
 
 **4a.** Tạo file `src/TroLy.Infrastructure/Data/DbPaths.cs`:
 
@@ -191,9 +191,9 @@ Chạy `dotnet build`. **Hết phần A**, nghỉ được ở đây.
 
 ## Phần B
 
-## - [ ] Bước 5: `EfNoteRepository` (tôi đưa nửa đầu, nửa sau bạn tự viết)
+## - [x] Bước 5: `EFNoteRepository` (tôi đưa nửa đầu, nửa sau bạn tự viết)
 
-Tạo file `src/TroLy.Infrastructure/Notes/EfNoteRepository.cs`:
+Tạo file `src/TroLy.Infrastructure/Notes/EFNoteRepository.cs`:
 
 ```csharp
 using Microsoft.EntityFrameworkCore;
@@ -203,7 +203,7 @@ using TroLy.Infrastructure.Data;
 
 namespace TroLy.Infrastructure.Notes;
 
-public class EfNoteRepository(TroLyDbContext db) : INoteRepository
+public class EFNoteRepository(TroLyDbContext db) : INoteRepository
 {
     public async Task<Note> AddAsync(string text, CancellationToken ct = default)
     {
@@ -225,14 +225,14 @@ public class EfNoteRepository(TroLyDbContext db) : INoteRepository
 - **`await`**: chờ việc lưu xong rồi mới chạy tiếp, nhưng không chặn cả chương trình trong lúc chờ.
 - **`AsNoTracking()`**: chỉ đọc, không cần EF theo dõi để sửa sau. Nhanh hơn.
 
-### - [ ] 🧩 Bài tập 1: bạn tự viết 2 hàm còn lại
+### - [x] 🧩 Bài tập 1: bạn tự viết 2 hàm còn lại
 
 - **`RemoveAsync(int id, ...)`**: xoá theo Id, trả `true` nếu có xoá.
   *Gợi ý:* `db.Notes.Where(n => n.Id == id).ExecuteDeleteAsync(ct)` trả về số dòng đã xoá. Cách này giống `RemoveAll` bạn dùng ở buổi 1.
 - **`SearchAsync(string keyword, ...)`**: tìm không phân biệt hoa thường và dấu.
   *Gợi ý:* SQLite không hiểu hàm `VietnameseText.RemoveDiacritics` của C#, nên không lọc ngay trong câu truy vấn được. Hãy lấy hết về bằng `GetAllAsync(ct)` rồi lọc bằng LINQ trong bộ nhớ, như buổi 1. Với vài nghìn ghi chú cá nhân thì vẫn rất nhanh. Nhớ kiểm tra `keyword` rỗng.
 
-### - [ ] 🧩 Bài tập 2: chặn ghi chú dài quá 2.000 ký tự
+### - [x] 🧩 Bài tập 2: chặn ghi chú dài quá 2.000 ký tự
 
 `HasMaxLength(2000)` **không** được SQLite kiểm tra; SQLite chấp nhận chuỗi dài bao nhiêu cũng được. Thêm kiểm tra trong `AddAsync`: nếu dài hơn 2.000 ký tự thì ném `ArgumentException`.
 *Câu hỏi để nghĩ:* nên kiểm tra trước hay sau khi `Trim()`?
@@ -240,8 +240,11 @@ public class EfNoteRepository(TroLyDbContext db) : INoteRepository
 ## - [ ] Bước 6: Tạo migration
 
 ```powershell
-dotnet ef migrations add InitialCreate --project src/TroLy.Infrastructure
+dotnet ef migrations add InitialCreate --project src/TroLy.Infrastructure --startup-project src/TroLy.Infrastructure
 ```
+
+- `--project`: project chứa `DbContext`, cũng là nơi đặt file migration.
+- `--startup-project`: project công cụ sẽ build và chạy để tạo `DbContext`. Thiếu tham số này, công cụ tìm project ngay trong thư mục hiện tại. Mà `E:\MyApp\TroLy` chỉ có file solution, không có project nào, nên sẽ báo lỗi.
 
 - **Migration** là file C# mô tả "thay đổi cấu trúc cơ sở dữ liệu". Lần này là tạo bảng `Notes`. Mỗi lần sửa model, ta tạo thêm một migration mới, và lịch sử thay đổi được lưu lại giống Git.
 - Lệnh tạo thư mục `src/TroLy.Infrastructure/Migrations`. Mở file `..._InitialCreate.cs` ra đọc: bạn sẽ thấy `CreateTable("Notes", ...)`.
@@ -265,7 +268,7 @@ Console.InputEncoding = Encoding.UTF8;
 
 await using var db = new TroLyDbContextFactory().CreateDbContext([]);
 await db.Database.MigrateAsync();
-INoteRepository notes = new EfNoteRepository(db);
+INoteRepository notes = new EFNoteRepository(db);
 ```
 
 - **`await using`**: khi chương trình kết thúc thì tự đóng kết nối tới cơ sở dữ liệu.
@@ -299,7 +302,7 @@ Get-Item "$env:LOCALAPPDATA\TroLy\troly.db"
 ## - [ ] Bước 9: Review rồi commit
 
 1. `dotnet build` không có cảnh báo.
-2. Gửi Claude review: `INoteRepository.cs`, `EfNoteRepository.cs`, `Program.cs`.
+2. Gửi Claude review: `INoteRepository.cs`, `EFNoteRepository.cs`, `Program.cs`.
 3. Sau review:
 
 ```powershell
