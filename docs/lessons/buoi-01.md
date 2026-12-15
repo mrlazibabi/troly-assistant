@@ -131,7 +131,7 @@ while (true)
 Gọi tới hai hàm bạn viết ở bài tập 1.
 *Gợi ý:* `int.TryParse(..., out var id)` để đổi chữ thành số. Người dùng gõ `xoa abc` thì app báo lỗi, không được crash. Nhớ sửa dòng liệt kê lệnh ở đầu chương trình.
 
-## - [ ] Bước 5: Chạy thử
+## - [x] Bước 5: Chạy thử
 
 ```powershell
 dotnet run --project src/TroLy.Cli
@@ -139,7 +139,7 @@ dotnet run --project src/TroLy.Cli
 
 Thử lần lượt: `note mua sữa` → `note gọi anh Nam` → `ds` → `tim SỮA` → `xoa 1` → `xoa abc` → `ds` → `thoat`.
 
-## - [ ] Bước 6: Review rồi commit
+## - [x] Bước 6: Review rồi commit
 
 1. `dotnet build` không còn cảnh báo (warning).
 2. Gửi Claude nội dung `NoteBook.cs` và `Program.cs` để review, **trước khi commit**.

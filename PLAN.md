@@ -22,8 +22,8 @@ Cập nhật lần cuối: 2026-12-05
 | Buổi | Nội dung | Xong khi | Trạng thái |
 |---|---|---|---|
 | 0 | Chuẩn bị: tạo bot Zalo, solution, user-secrets, Git | `getMe` trả về ok, bot nhắn được cho bạn, có commit đầu tiên | ✅ 2026-12-05 |
-| 1 | C# cơ bản: tạo `TroLy.Core` và một app console để thử | Thêm và xem được ghi chú trong bộ nhớ | ⏳ Đang làm |
-| 2 | Lưu dữ liệu bằng EF Core + SQLite | Tắt app bật lại, dữ liệu vẫn còn | ☐ |
+| 1 | C# cơ bản: tạo `TroLy.Core` và một app console để thử | Thêm và xem được ghi chú trong bộ nhớ | ✅ 2026-12-05 (PR #1) |
+| 2 | Lưu dữ liệu bằng EF Core + SQLite | Tắt app bật lại, dữ liệu vẫn còn | ⏳ Tiếp theo |
 | 3 | Bot Zalo đầu tiên: HttpClient, long polling, che token khỏi log | Nhắn "hi", bot trả lời; log không có token | ☐ |
 | 4 | Ghi chú qua Zalo, lệnh `/start` (báo đây là bot và bot lưu dữ liệu gì) | `note`, `/ds`, `/xoa` chạy được từ điện thoại | ☐ |
 | 5 | Nhắc việc: BackgroundService, múi giờ | Bot nhắn lại đúng giờ. **Phát hành v0.1.0, công khai repo** | ☐ |
@@ -32,7 +32,7 @@ Cập nhật lần cuối: 2026-12-05
 | 8 | Sổ quan hệ: quan hệ nhiều bảng trong EF Core | Ghi lần gặp, bot nhắc khi lâu chưa liên lạc | ☐ |
 | 9 | AI hiểu câu tự nhiên (tuỳ chọn, gắn nhãn `[AI]`) | "chiều mai 3h nhắc gọi anh Nam" tạo đúng lời nhắc | ☐ |
 | 10 | Bản tin buổi sáng (Open-Meteo) và đếm hạn mức tin | 7h sáng nhận một tin gộp. **Phát hành v0.2.0** | ☐ |
-| 11 | Trang web quản lý (Blazor) | Xem, sửa, xoá trên trình duyệt | ☐ |
+| 11 | Trang web quản lý (Blazor); xuất và xoá toàn bộ dữ liệu | Xem, sửa, xoá trên trình duyệt; tải về được một file chứa toàn bộ dữ liệu, xoá sạch được bằng một lệnh | ☐ |
 | 12 | Chạy 24/7: Windows Service hoặc Docker; log; sao lưu | Bot tự chạy khi bật máy, có bản sao lưu hằng ngày | ☐ |
 | 13 | Biểu tượng trên khay hệ thống Windows | Bấm vào thấy việc hôm nay và ngày âm, có thông báo Windows. **Phát hành v1.0.0** | ☐ |
 
@@ -41,6 +41,9 @@ Cập nhật lần cuối: 2026-12-05
 - [ ] `LICENSE`: giấy phép MIT, ghi tên bạn và năm 2026
 - [ ] `README.md`: giới thiệu, ảnh hoặc GIF demo, cách cài, cách cấu hình secret, dữ liệu lưu ở đâu và gửi đi đâu
 - [ ] README ghi rõ: dự án không liên kết với Zalo hay VNG; người tự chạy phải tự chấp nhận điều khoản của Zalo Bot (và của Anthropic nếu bật AI)
+- [ ] README có mục **Dữ liệu và quyền riêng tư**: tác giả không thu thập gì; dữ liệu nằm trong file SQLite trên máy người dùng; liệt kê chính xác dữ liệu nào gửi tới Zalo, Anthropic (nếu bật AI), Open-Meteo; khuyên bật mã hoá ổ đĩa (BitLocker)
+- [ ] README không có tuyên bố không chứng minh được (ví dụ "an toàn tuyệt đối", "chính thức")
+- [ ] Xem lại tên repo `ZL_Assistant`: "ZL" có thể bị hiểu là viết tắt của Zalo → cân nhắc đổi sang tên trung tính trước khi công khai (đổi tên repo trên GitHub rất dễ)
 - [ ] `SECURITY.md`: cách báo lỗ hổng; phải làm gì khi lộ token
 - [ ] `.gitignore` có thêm: `*.db`, `*.db-shm`, `*.db-wal`, `.env`, `*.local.json`
 - [ ] `appsettings.json` chỉ chứa giá trị rỗng
@@ -63,10 +66,17 @@ Cập nhật lần cuối: 2026-12-05
 | 2026-12-03 | Widget: biểu tượng trên khay Windows (buổi 13); widget Android để xa | Bạn dùng Android; khay Windows làm được bằng .NET và dễ nhất |
 | 2026-12-05 | Repo GitHub tên `ZL_Assistant`, để riêng tư; bot tên "Bot zlAssistant", gói Basic (miễn phí) | Tên không chứa chữ "Zalo"; gói Basic đủ để học và dùng cá nhân |
 | 2026-12-05 | Token và chat id cất trong user-secrets (`Zalo:BotToken`, `Zalo:OwnerChatId`) | Nằm ngoài repo, không lọt lên GitHub |
+| 2026-12-05 | Mỗi buổi làm trên một nhánh `feat/...`, gộp vào `main` qua Pull Request | Tập quy trình làm việc nhóm; lịch sử rõ ràng |
+| 2026-12-05 | Tìm ghi chú không phân biệt hoa thường và dấu tiếng Việt | Gõ "sua" vẫn tìm ra "sữa"; hàm bỏ dấu sẽ tách ra để dùng chung ở buổi 8 |
+| 2026-12-05 | Dự án phi thương mại, tự host, không tài khoản, không thanh toán, không theo dõi người dùng | Phần lớn nghĩa vụ pháp lý của app kinh doanh (thanh toán, hoàn tiền, thuế, thành lập công ty, giấy phép, cookie banner) chưa áp dụng. **Nếu sau này thu tiền hoặc chạy bot phục vụ người khác thì phải rà lại toàn bộ** |
+| 2026-12-05 | Có chức năng xuất và xoá toàn bộ dữ liệu (buổi 11) | Tôn trọng quyền của chủ thể dữ liệu theo Luật BVDLCN; đặc biệt cần cho sổ quan hệ (dữ liệu về người khác) |
+| 2026-12-15 | Giữ kế hoạch nhắc việc chủ động qua Zalo Bot | Thí nghiệm cho thấy bot tự nhắn được sau 10 ngày im lặng; không cần phương án dự phòng |
+| 2026-12-15 | Thêm project `TroLy.Infrastructure` (EF Core, SQLite); Core chỉ có interface `INoteRepository` | Lõi không đụng IO; đổi cách lưu trữ không phải sửa lõi |
+| 2026-12-15 | File dữ liệu đặt ở `%LOCALAPPDATA%\TroLy\troly.db`, ngoài thư mục repo | Không thể lỡ commit dữ liệu cá nhân; `.gitignore` là lớp bảo vệ thứ hai |
 
 ## Câu hỏi mở
 
-- [ ] Zalo Bot có tự nhắn được cho bạn sau hơn 24 giờ im lặng không? → thí nghiệm bắt đầu 2026-12-05 (từ lúc này không nhắn cho bot); chạy thử `sendMessage` từ 2026-12-06 trở đi
+- [x] Zalo Bot có tự nhắn được cho bạn sau hơn 24 giờ im lặng không? → **Có.** Ngày 2026-12-15, sau 10 ngày không nhắn cho bot, `sendMessage` vẫn tới được Zalo
 - [ ] Tin nhắn gửi cho bot *trước khi* gọi `getUpdates` có được Zalo giữ lại không? (lần thử đầu nhận về 408, chỉ thấy tin gửi trong lúc đang chờ) → kiểm chứng ở buổi 3
 - [ ] 3.000 tin mỗi tháng có đủ dùng không? Gói Pro 129.000đ/tháng đang "sắp ra mắt", chưa rõ hạn mức
 - [ ] Code âm lịch của Hồ Ngọc Đức dùng giấy phép gì? → kiểm tra ở buổi 7
@@ -81,4 +91,5 @@ Cập nhật lần cuối: 2026-12-05
 | Zalo đổi điều khoản hoặc khoá bot không báo trước | Lõi tách khỏi kênh Zalo; sao lưu dữ liệu |
 | Hết hạn mức tin trong tháng | Gộp tin, đếm số tin đã gửi, cảnh báo khi dùng tới 80% |
 | Lộ token hoặc API key | Dùng user-secrets, kiểm tra log, reset ngay khi lộ |
+| Mất máy hoặc lộ file `.db` (chứa ghi chú, thông tin người quen) | Khuyên bật BitLocker; sao lưu có mã hoá (buổi 12); không lưu dữ liệu nhạy cảm như số CCCD, mật khẩu |
 | Học bị đứt quãng | Mỗi buổi kết thúc bằng thứ chạy được và một commit |
