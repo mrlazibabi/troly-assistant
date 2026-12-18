@@ -372,7 +372,7 @@ Yêu cầu:
    - *Câu hỏi để nghĩ:* vì sao câu trả lời có thể vượt 2000 ký tự, dù tin người dùng gửi tối đa cũng chỉ 2000?
 5. Gửi: `await zalo.SendMessageAsync(message.Chat.Id, reply, ct);`
 
-## - [ ] Bước 8: Chạy thử
+## - [x] Bước 8: Chạy thử
 
 **8a. Lần chạy đầu**
 

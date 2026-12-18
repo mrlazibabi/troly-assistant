@@ -24,8 +24,8 @@ Cập nhật lần cuối: 2026-12-18
 | 0 | Chuẩn bị: tạo bot Zalo, solution, user-secrets, Git | `getMe` trả về ok, bot nhắn được cho bạn, có commit đầu tiên | ✅ 2026-12-05 |
 | 1 | C# cơ bản: tạo `TroLy.Core` và một app console để thử | Thêm và xem được ghi chú trong bộ nhớ | ✅ 2026-12-05 (PR #1) |
 | 2 | Lưu dữ liệu bằng EF Core + SQLite | Tắt app bật lại, dữ liệu vẫn còn | ✅ 2026-12-18 (PR #2) |
-| 3 | Bot Zalo đầu tiên: HttpClient, long polling, che token khỏi log | Nhắn "hi", bot trả lời; log không có token | ⏳ Tiếp theo |
-| 4 | Ghi chú qua Zalo, lệnh `/start` (báo đây là bot và bot lưu dữ liệu gì) | `note`, `/ds`, `/xoa` chạy được từ điện thoại | ☐ |
+| 3 | Bot Zalo đầu tiên: HttpClient, long polling, che token khỏi log | Nhắn "hi", bot trả lời; log không có token | ✅ 2026-12-18 |
+| 4 | Ghi chú qua Zalo, lệnh `/start` (báo đây là bot và bot lưu dữ liệu gì) | `note`, `/ds`, `/xoa` chạy được từ điện thoại | ⏳ Tiếp theo |
 | 5 | Nhắc việc: BackgroundService, múi giờ | Bot nhắn lại đúng giờ. **Phát hành v0.1.0, công khai repo** | ☐ |
 | 6 | Việc định kỳ và giấy tờ hết hạn; unit test (xUnit); GitHub Actions | Test chạy xanh trên GitHub | ☐ |
 | 7 | Âm lịch và ngày giỗ | `/am` trả đúng ngày âm; test khớp ngày Tết của nhiều năm | ☐ |
@@ -74,6 +74,8 @@ Cập nhật lần cuối: 2026-12-18
 | 2026-12-15 | Thêm project `TroLy.Infrastructure` (EF Core, SQLite); Core chỉ có interface `INoteRepository` | Lõi không đụng IO; đổi cách lưu trữ không phải sửa lõi |
 | 2026-12-15 | File dữ liệu đặt ở `%LOCALAPPDATA%\TroLy\troly.db`, ngoài thư mục repo | Không thể lỡ commit dữ liệu cá nhân; `.gitignore` là lớp bảo vệ thứ hai |
 | 2026-12-16 | Ở lại .NET 10 (LTS) với EF Core và `dotnet-ef` bản 10.0.x, không lên .NET 11 | .NET 10 được hỗ trợ 3 năm; .NET 11 là STS. EF Core 11 chỉ chạy trên .NET 11 |
+| 2026-12-18 | Tự viết client Zalo bằng typed `HttpClient` (`IHttpClientFactory`), không dùng thư viện bên thứ ba | API chỉ có vài lệnh; tự viết để học và để kiểm soát việc che token |
+| 2026-12-18 | Chặn token khỏi log bằng 2 lớp: mức log Warning trong cấu hình và `RemoveAllLoggers()` trong code; kiểm tra bằng cách tìm chính giá trị token trong log | Một lần chạy thử, câu báo lỗi exception đã in phần đầu token (đường dẫn thiếu `./`). Chỉ hạ mức log là không đủ |
 
 ## Câu hỏi mở
 
