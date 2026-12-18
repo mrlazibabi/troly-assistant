@@ -3,5 +3,6 @@
     <Project Path="src/TroLy.Bot/TroLy.Bot.csproj" />
     <Project Path="src/TroLy.Cli/TroLy.Cli.csproj" />
     <Project Path="src/TroLy.Core/TroLy.Core.csproj" />
+    <Project Path="src/TroLy.Infrastructure/TroLy.Infrastructure.csproj" />
   </Folder>
 </Solution>

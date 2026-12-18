@@ -1,10 +1,17 @@
 ﻿using System.Text;
+using Microsoft.EntityFrameworkCore;
 using TroLy.Core.Notes;
+using TroLy.Infrastructure.Notes;
+using TroLy.Infrastructure.Data;
 
 Console.OutputEncoding = Encoding.UTF8;
 Console.InputEncoding = Encoding.UTF8;
-var notes = new NoteBook();
-Console.WriteLine("TroLy Cli, Lệnh: note <nội dung> | ds | tim<keyword> | xoa<id> | thoat");
+
+await using var db = new TroLyDbContextFactory().CreateDbContext([]);
+await db.Database.MigrateAsync();
+INoteRepository notes = new EFNoteRepository(db);
+
+Console.WriteLine("TroLy Cli. Lệnh: note <nội dung> | ds | tim <từ khoá> | xoa <số> | thoat");
 
 while (true)
 {
@@ -14,12 +21,20 @@ while (true)
         break;
     if (line.StartsWith("note "))
     {
-        var note = notes.Add(line["note ".Length..]);
-        Console.WriteLine($"Đã lưu #{note.Id}");
+        try
+        {
+            var note = await notes.AddAsync(line["note ".Length..]);
+            Console.WriteLine($"Đã lưu #{note.Id}");
+        }
+        catch (ArgumentException ex)
+        {
+            Console.WriteLine($"Không lưu được: {ex.Message}");
+        }
+
     }
     else if (line == "ds")
     {
-        foreach (var note in notes.GetAll())
+        foreach (var note in await notes.GetAllAsync())
         {
             Console.WriteLine($"#{note.Id} {note.Text}");
         }
@@ -27,7 +42,7 @@ while (true)
     else if (line.StartsWith("tim "))
     {
         var keyword = line["tim".Length..].Trim();
-        var results = notes.Search(keyword);
+        var results = await notes.SearchAsync(keyword);
         if (results.Count == 0)
         {
             Console.WriteLine("Không tìm thấy ghi chú nào!");
@@ -40,12 +55,12 @@ while (true)
             }
         }
     }
-    else if (line.StartsWith("xoa"))
+    else if (line.StartsWith("xoa "))
     {
         var idStr = line["xoa".Length..].Trim();
         if (int.TryParse(idStr, out int id))
         {
-            if (notes.Remove(id))
+            if (await notes.RemoveAsync(id))
             {
                 Console.WriteLine($"Đã xóa ghi chú #{id}");
             }

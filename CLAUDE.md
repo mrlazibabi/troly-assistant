@@ -33,7 +33,12 @@ dotnet build
 dotnet run --project src/TroLy.Cli   # app console để thử phần lõi
 dotnet run --project src/TroLy.Bot
 dotnet test                      # từ buổi 6
+
+# Tạo migration khi đổi model (tên migration viết PascalCase, ví dụ AddReminders)
+dotnet ef migrations add <Tên> --project src/TroLy.Infrastructure --startup-project src/TroLy.Infrastructure
 ```
+
+App tự chạy migration khi khởi động (`MigrateAsync`). File dữ liệu: `%LOCALAPPDATA%\TroLy\troly.db`, nằm ngoài repo.
 
 Cấu hình bí mật (người dùng tự chạy trong terminal của họ, **không** chạy qua chat với Claude):
 `dotnet user-secrets set "<khoá>" <giá trị> --project src/TroLy.Bot`
@@ -49,8 +54,14 @@ Khi chạy thật thì dùng biến môi trường, ví dụ `Zalo__BotToken`.
 ## Cấu trúc
 
 Hiện tại:
-- `src/TroLy.Core`: thư viện lõi, không đụng IO. Namespace `TroLy.Core.Notes`: `Note` (record), `NoteBook` (Add, GetAll, Remove, Search; tìm không phân biệt hoa thường và dấu).
-- `src/TroLy.Cli`: app console gọi vào Core (lệnh `note`, `ds`, `tim`, `xoa`, `thoat`), dùng để thử lõi.
+- `src/TroLy.Core`: thư viện lõi, không đụng IO, không tham chiếu EF Core.
+  - `TroLy.Core.Notes`: `Note` (record), `INoteRepository` (AddAsync, GetAllAsync, RemoveAsync, SearchAsync).
+  - `TroLy.Core.Text`: `VietnameseText.RemoveDiacritics` (bỏ dấu, dùng chung cho mọi chức năng tìm kiếm).
+- `src/TroLy.Infrastructure`: phần IO, tham chiếu Core. EF Core + SQLite.
+  - `Data`: `TroLyDbContext`, `TroLyDbContextFactory` (cho `dotnet ef` và Cli), `DbPaths`.
+  - `Notes`: `EFNoteRepository` (giới hạn 2000 ký tự; tìm kiếm lọc trong bộ nhớ).
+  - `Migrations`: do `dotnet ef` sinh ra, có commit, không sửa tay.
+- `src/TroLy.Cli`: app console dùng `INoteRepository` qua Infrastructure (lệnh `note`, `ds`, `tim`, `xoa`, `thoat`), dùng để thử lõi.
 - `src/TroLy.Bot`: Worker Service, hiện vẫn là code mẫu của template (bot thật làm ở buổi 3).
 
 Dự kiến, thêm dần khi cần: `src/TroLy.Web` (Blazor), `src/TroLy.Tray` (biểu tượng khay Windows), `tests/TroLy.Core.Tests` (xUnit).
@@ -64,6 +75,9 @@ Lõi không phụ thuộc Zalo; kênh Zalo là một lớp riêng để đổi �
 - Commit theo Conventional Commits: `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`.
 - Bật Nullable; dùng async/await cho mọi thao tác IO và truyền `CancellationToken` xuống dưới.
 - Thời gian lưu dạng UTC (`DateTimeOffset`), hiển thị theo múi giờ `Asia/Ho_Chi_Minh`.
+- Package EF Core phải cùng số phiên bản chính với .NET: dự án ở .NET 10 (LTS) thì dùng EF Core `10.0.x`, và công cụ `dotnet-ef` cũng `10.0.x`. Khi `dotnet add package` thì luôn ghi `--version`, vì bản mới nhất (11) chỉ chạy trên .NET 11.
+- Trong truy vấn EF (trên `db.<Bảng>`) chỉ dùng thứ dịch được sang SQL. Hàm C# tự viết (ví dụ `VietnameseText.RemoveDiacritics`) chỉ gọi sau khi đã `ToListAsync`; nếu không, build vẫn qua nhưng chạy sẽ ném `InvalidOperationException`.
+- Ràng buộc dữ liệu (độ dài, rỗng) kiểm tra trong code C#, vì SQLite không kiểm tra `HasMaxLength`. Kiểm tra trên đúng giá trị sẽ lưu (sau `Trim()`).
 
 ## Bảo mật (bắt buộc, vì repo công khai)
 

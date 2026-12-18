@@ -23,7 +23,7 @@ Core chỉ **khai báo** "cần một nơi lưu ghi chú" bằng `INoteRepositor
 
 ## Phần A
 
-## - [ ] Bước 0: Tạo nhánh mới và dọn 3 điểm còn sót từ buổi 1
+## - [x] Bước 0: Tạo nhánh mới và dọn 3 điểm còn sót từ buổi 1
 
 ```powershell
 git switch main
@@ -44,7 +44,7 @@ git commit -m "refactor: move Note to its own file, tidy CLI commands"
 
 Đây là commit `refactor:`, tức sửa lại cách viết code mà không đổi chức năng. Tách riêng commit này để người review biết phần nào là dọn dẹp, phần nào là tính năng mới.
 
-## - [ ] Bước 1: Tách hàm bỏ dấu ra class dùng chung
+## - [x] Bước 1: Tách hàm bỏ dấu ra class dùng chung
 
 Hàm `RemoveVietnameseDiacritics` đang là `private static` trong `NoteBook`. Buổi này repository SQLite cũng cần nó, và buổi 8 sổ quan hệ cũng cần. Vì vậy ta tách nó ra một class riêng.
 
@@ -69,7 +69,7 @@ public static class VietnameseText
 
 Sau đó xoá hàm cũ trong `NoteBook.cs`, sửa chỗ gọi thành `VietnameseText.RemoveDiacritics(...)`, và thêm `using TroLy.Core.Text;` ở đầu file. Chạy `dotnet build` để chắc mọi thứ vẫn ổn.
 
-## - [ ] Bước 2: Interface `INoteRepository` trong Core
+## - [x] Bước 2: Interface `INoteRepository` trong Core
 
 Tạo file `src/TroLy.Core/Notes/INoteRepository.cs`:
 
@@ -90,7 +90,7 @@ public interface INoteRepository
 - **Hậu tố `Async`**: quy ước đặt tên cho hàm trả về `Task`.
 - **`CancellationToken ct = default`**: cho phép huỷ giữa chừng, ví dụ khi tắt bot. `= default` nghĩa là không truyền cũng được.
 
-## - [ ] Bước 3: Project Infrastructure và package EF Core
+## - [x] Bước 3: Project Infrastructure và package EF Core
 
 ```powershell
 dotnet new classlib -n TroLy.Infrastructure -o src/TroLy.Infrastructure
@@ -98,9 +98,11 @@ Remove-Item src/TroLy.Infrastructure/Class1.cs
 dotnet sln add src/TroLy.Infrastructure
 dotnet add src/TroLy.Infrastructure reference src/TroLy.Core
 dotnet add src/TroLy.Cli reference src/TroLy.Infrastructure
-dotnet add src/TroLy.Infrastructure package Microsoft.EntityFrameworkCore.Sqlite
-dotnet add src/TroLy.Infrastructure package Microsoft.EntityFrameworkCore.Design
+dotnet add src/TroLy.Infrastructure package Microsoft.EntityFrameworkCore.Sqlite --version 10.0.16
+dotnet add src/TroLy.Infrastructure package Microsoft.EntityFrameworkCore.Design --version 10.0.16
 ```
+
+⚠️ **Bắt buộc ghi `--version 10.0.16`.** Không ghi thì NuGet lấy bản mới nhất là EF Core 11, mà bản này chỉ chạy trên .NET 11. Dự án mình dùng .NET 10, nên sẽ báo lỗi `NU1202`. Ta ở lại .NET 10 vì đây là bản LTS (hỗ trợ dài hạn, 3 năm); .NET 11 là bản STS, chỉ được hỗ trợ ngắn hạn. Quy tắc: **phiên bản EF Core phải cùng số đầu với .NET** (10 đi với 10).
 
 Gõ cẩn thận chữ hoa: `TroLy.Infrastructure`. Nhớ chuyện `cli` ở buổi 1.
 
@@ -109,7 +111,7 @@ Gõ cẩn thận chữ hoa: `TroLy.Infrastructure`. Nhớ chuyện `cli` ở bu�
 - **`.Design`**: công cụ để tạo migration, dùng ở bước 6.
 - **Giấy phép:** cả hai package dùng MIT, hợp với quy tắc trong CLAUDE.md.
 
-## - [ ] Bước 4: `TroLyDbContext` và nơi đặt file dữ liệu
+## - [x] Bước 4: `TroLyDbContext` và nơi đặt file dữ liệu
 
 **4a.** Tạo file `src/TroLy.Infrastructure/Data/DbPaths.cs`:
 
@@ -189,9 +191,9 @@ Chạy `dotnet build`. **Hết phần A**, nghỉ được ở đây.
 
 ## Phần B
 
-## - [ ] Bước 5: `EfNoteRepository` (tôi đưa nửa đầu, nửa sau bạn tự viết)
+## - [x] Bước 5: `EFNoteRepository` (tôi đưa nửa đầu, nửa sau bạn tự viết)
 
-Tạo file `src/TroLy.Infrastructure/Notes/EfNoteRepository.cs`:
+Tạo file `src/TroLy.Infrastructure/Notes/EFNoteRepository.cs`:
 
 ```csharp
 using Microsoft.EntityFrameworkCore;
@@ -201,7 +203,7 @@ using TroLy.Infrastructure.Data;
 
 namespace TroLy.Infrastructure.Notes;
 
-public class EfNoteRepository(TroLyDbContext db) : INoteRepository
+public class EFNoteRepository(TroLyDbContext db) : INoteRepository
 {
     public async Task<Note> AddAsync(string text, CancellationToken ct = default)
     {
@@ -223,29 +225,32 @@ public class EfNoteRepository(TroLyDbContext db) : INoteRepository
 - **`await`**: chờ việc lưu xong rồi mới chạy tiếp, nhưng không chặn cả chương trình trong lúc chờ.
 - **`AsNoTracking()`**: chỉ đọc, không cần EF theo dõi để sửa sau. Nhanh hơn.
 
-### - [ ] 🧩 Bài tập 1: bạn tự viết 2 hàm còn lại
+### - [x] 🧩 Bài tập 1: bạn tự viết 2 hàm còn lại
 
 - **`RemoveAsync(int id, ...)`**: xoá theo Id, trả `true` nếu có xoá.
   *Gợi ý:* `db.Notes.Where(n => n.Id == id).ExecuteDeleteAsync(ct)` trả về số dòng đã xoá. Cách này giống `RemoveAll` bạn dùng ở buổi 1.
 - **`SearchAsync(string keyword, ...)`**: tìm không phân biệt hoa thường và dấu.
   *Gợi ý:* SQLite không hiểu hàm `VietnameseText.RemoveDiacritics` của C#, nên không lọc ngay trong câu truy vấn được. Hãy lấy hết về bằng `GetAllAsync(ct)` rồi lọc bằng LINQ trong bộ nhớ, như buổi 1. Với vài nghìn ghi chú cá nhân thì vẫn rất nhanh. Nhớ kiểm tra `keyword` rỗng.
 
-### - [ ] 🧩 Bài tập 2: chặn ghi chú dài quá 2.000 ký tự
+### - [x] 🧩 Bài tập 2: chặn ghi chú dài quá 2.000 ký tự
 
 `HasMaxLength(2000)` **không** được SQLite kiểm tra; SQLite chấp nhận chuỗi dài bao nhiêu cũng được. Thêm kiểm tra trong `AddAsync`: nếu dài hơn 2.000 ký tự thì ném `ArgumentException`.
 *Câu hỏi để nghĩ:* nên kiểm tra trước hay sau khi `Trim()`?
 
-## - [ ] Bước 6: Tạo migration
+## - [x] Bước 6: Tạo migration
 
 ```powershell
-dotnet ef migrations add InitialCreate --project src/TroLy.Infrastructure
+dotnet ef migrations add InitialCreate --project src/TroLy.Infrastructure --startup-project src/TroLy.Infrastructure
 ```
+
+- `--project`: project chứa `DbContext`, cũng là nơi đặt file migration.
+- `--startup-project`: project công cụ sẽ build và chạy để tạo `DbContext`. Thiếu tham số này, công cụ tìm project ngay trong thư mục hiện tại. Mà `E:\MyApp\TroLy` chỉ có file solution, không có project nào, nên sẽ báo lỗi.
 
 - **Migration** là file C# mô tả "thay đổi cấu trúc cơ sở dữ liệu". Lần này là tạo bảng `Notes`. Mỗi lần sửa model, ta tạo thêm một migration mới, và lịch sử thay đổi được lưu lại giống Git.
 - Lệnh tạo thư mục `src/TroLy.Infrastructure/Migrations`. Mở file `..._InitialCreate.cs` ra đọc: bạn sẽ thấy `CreateTable("Notes", ...)`.
 - Migration là code, **có commit**.
 
-## - [ ] Bước 7: App console dùng SQLite
+## - [x] Bước 7: App console dùng SQLite
 
 Trong `src/TroLy.Cli/Program.cs`:
 
@@ -263,20 +268,20 @@ Console.InputEncoding = Encoding.UTF8;
 
 await using var db = new TroLyDbContextFactory().CreateDbContext([]);
 await db.Database.MigrateAsync();
-INoteRepository notes = new EfNoteRepository(db);
+INoteRepository notes = new EFNoteRepository(db);
 ```
 
 - **`await using`**: khi chương trình kết thúc thì tự đóng kết nối tới cơ sở dữ liệu.
 - **`MigrateAsync()`**: lần chạy đầu thì tạo file `troly.db` và bảng `Notes`. Những lần sau, nếu không có migration mới thì không làm gì.
 - **`INoteRepository notes = ...`**: biến có kiểu là interface. Phần code bên dưới chỉ biết "một nơi lưu ghi chú", không biết đó là SQLite.
 
-### - [ ] 🧩 Bài tập 3: sửa vòng lặp lệnh sang async
+### - [x] 🧩 Bài tập 3: sửa vòng lặp lệnh sang async
 
 Đổi các lời gọi `notes.Add(...)`, `notes.GetAll()`, `notes.Remove(...)`, `notes.Search(...)` thành phiên bản `Async`, có `await` phía trước.
 *Ví dụ:* `var note = await notes.AddAsync(line["note ".Length..]);`
 Sửa xong, `Program.cs` không còn dùng `NoteBook` nữa.
 
-## - [ ] Bước 8: Xoá `NoteBook` và chạy thử
+## - [x] Bước 8: Xoá `NoteBook` và chạy thử
 
 `NoteBook.cs` không còn ai dùng. Xoá nó đi; code cũ vẫn nằm trong lịch sử Git nếu cần xem lại.
 
@@ -297,7 +302,7 @@ Get-Item "$env:LOCALAPPDATA\TroLy\troly.db"
 ## - [ ] Bước 9: Review rồi commit
 
 1. `dotnet build` không có cảnh báo.
-2. Gửi Claude review: `INoteRepository.cs`, `EfNoteRepository.cs`, `Program.cs`.
+2. Gửi Claude review: `INoteRepository.cs`, `EFNoteRepository.cs`, `Program.cs`.
 3. Sau review:
 
 ```powershell
