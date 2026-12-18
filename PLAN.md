@@ -1,6 +1,6 @@
 # Kế hoạch TroLy
 
-Cập nhật lần cuối: 2026-12-05
+Cập nhật lần cuối: 2026-12-18
 
 ## Mục tiêu
 
@@ -23,8 +23,8 @@ Cập nhật lần cuối: 2026-12-05
 |---|---|---|---|
 | 0 | Chuẩn bị: tạo bot Zalo, solution, user-secrets, Git | `getMe` trả về ok, bot nhắn được cho bạn, có commit đầu tiên | ✅ 2026-12-05 |
 | 1 | C# cơ bản: tạo `TroLy.Core` và một app console để thử | Thêm và xem được ghi chú trong bộ nhớ | ✅ 2026-12-05 (PR #1) |
-| 2 | Lưu dữ liệu bằng EF Core + SQLite | Tắt app bật lại, dữ liệu vẫn còn | ⏳ Tiếp theo |
-| 3 | Bot Zalo đầu tiên: HttpClient, long polling, che token khỏi log | Nhắn "hi", bot trả lời; log không có token | ☐ |
+| 2 | Lưu dữ liệu bằng EF Core + SQLite | Tắt app bật lại, dữ liệu vẫn còn | ✅ 2026-12-18 |
+| 3 | Bot Zalo đầu tiên: HttpClient, long polling, che token khỏi log | Nhắn "hi", bot trả lời; log không có token | ⏳ Tiếp theo |
 | 4 | Ghi chú qua Zalo, lệnh `/start` (báo đây là bot và bot lưu dữ liệu gì) | `note`, `/ds`, `/xoa` chạy được từ điện thoại | ☐ |
 | 5 | Nhắc việc: BackgroundService, múi giờ | Bot nhắn lại đúng giờ. **Phát hành v0.1.0, công khai repo** | ☐ |
 | 6 | Việc định kỳ và giấy tờ hết hạn; unit test (xUnit); GitHub Actions | Test chạy xanh trên GitHub | ☐ |
@@ -73,11 +73,13 @@ Cập nhật lần cuối: 2026-12-05
 | 2026-12-15 | Giữ kế hoạch nhắc việc chủ động qua Zalo Bot | Thí nghiệm cho thấy bot tự nhắn được sau 10 ngày im lặng; không cần phương án dự phòng |
 | 2026-12-15 | Thêm project `TroLy.Infrastructure` (EF Core, SQLite); Core chỉ có interface `INoteRepository` | Lõi không đụng IO; đổi cách lưu trữ không phải sửa lõi |
 | 2026-12-15 | File dữ liệu đặt ở `%LOCALAPPDATA%\TroLy\troly.db`, ngoài thư mục repo | Không thể lỡ commit dữ liệu cá nhân; `.gitignore` là lớp bảo vệ thứ hai |
+| 2026-12-16 | Ở lại .NET 10 (LTS) với EF Core và `dotnet-ef` bản 10.0.x, không lên .NET 11 | .NET 10 được hỗ trợ 3 năm; .NET 11 là STS. EF Core 11 chỉ chạy trên .NET 11 |
 
 ## Câu hỏi mở
 
 - [x] Zalo Bot có tự nhắn được cho bạn sau hơn 24 giờ im lặng không? → **Có.** Ngày 2026-12-15, sau 10 ngày không nhắn cho bot, `sendMessage` vẫn tới được Zalo
 - [ ] Tin nhắn gửi cho bot *trước khi* gọi `getUpdates` có được Zalo giữ lại không? (lần thử đầu nhận về 408, chỉ thấy tin gửi trong lúc đang chờ) → kiểm chứng ở buổi 3
+- [ ] SQLite lưu `DateTimeOffset` dạng chữ nên không so sánh hay sắp xếp được trong truy vấn → buổi 5 (nhắc việc theo giờ) cần lưu dạng số, ví dụ dùng `DateTimeOffsetToBinaryConverter`
 - [ ] 3.000 tin mỗi tháng có đủ dùng không? Gói Pro 129.000đ/tháng đang "sắp ra mắt", chưa rõ hạn mức
 - [ ] Code âm lịch của Hồ Ngọc Đức dùng giấy phép gì? → kiểm tra ở buổi 7
 - [ ] Luật Bảo vệ dữ liệu cá nhân (91/2025/QH15) có miễn trừ cho mục đích cá nhân, gia đình không? Gửi dữ liệu sổ quan hệ sang Claude API (ra nước ngoài) cần lưu ý gì? → tra ở buổi 8 và 9

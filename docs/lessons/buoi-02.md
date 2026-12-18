@@ -281,7 +281,7 @@ INoteRepository notes = new EFNoteRepository(db);
 *Ví dụ:* `var note = await notes.AddAsync(line["note ".Length..]);`
 Sửa xong, `Program.cs` không còn dùng `NoteBook` nữa.
 
-## - [ ] Bước 8: Xoá `NoteBook` và chạy thử
+## - [x] Bước 8: Xoá `NoteBook` và chạy thử
 
 `NoteBook.cs` không còn ai dùng. Xoá nó đi; code cũ vẫn nằm trong lịch sử Git nếu cần xem lại.
 
