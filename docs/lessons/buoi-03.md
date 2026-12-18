@@ -61,7 +61,7 @@ Lệnh này chỉ in ra `ok`, mã lỗi, loại sự kiện và nội dung tin, 
 - Thấy `text=test hàng đợi`: Zalo **có giữ** tin nhắn. Tắt bot một lúc cũng không mất tin.
 - Thấy `error=408`: Zalo **không giữ**. Tin gửi lúc bot tắt sẽ mất, nên buổi 12 (chạy 24/7) càng quan trọng.
 
-## - [ ] Bước 2: `appsettings.json`: khai báo khoá rỗng và chặn log lộ token
+## - [x] Bước 2: `appsettings.json`: khai báo khoá rỗng và chặn log lộ token
 
 Thay toàn bộ `src/TroLy.Bot/appsettings.json` bằng:
 
@@ -85,7 +85,7 @@ Thay toàn bộ `src/TroLy.Bot/appsettings.json` bằng:
 - **`"System.Net.Http.HttpClient": "Warning"`**: mỗi lần gửi request, HttpClient ghi một dòng log ở mức Information kiểu `Start processing HTTP request POST https://bot-api.zaloplatforms.com/bot<TOKEN>/getUpdates`. .NET chỉ che phần query string (`?a=b`) chứ **không che đường dẫn**, mà token Zalo lại nằm ngay trong đường dẫn. Hạ mức log xuống Warning thì những dòng này không được ghi nữa.
 - Đây là **lớp bảo vệ thứ nhất**. Lớp thứ hai nằm trong code, ở Bước 6.
 
-## - [ ] Bước 3: `ZaloOptions`: đọc cấu hình vào class
+## - [x] Bước 3: `ZaloOptions`: đọc cấu hình vào class
 
 **3a.** Tạo thư mục `src/TroLy.Bot/Zalo` và file `Zalo/ZaloOptions.cs`:
 
@@ -122,7 +122,7 @@ builder.Services.AddOptions<ZaloOptions>()
 
 `dotnet build` phải ra 0 lỗi.
 
-## - [ ] Bước 4: Các record mô tả JSON của Zalo
+## - [x] Bước 4: Các record mô tả JSON của Zalo
 
 Theo tài liệu, khi có tin nhắn, `getUpdates` trả về dạng:
 
@@ -182,7 +182,7 @@ Hết **Phần A**, nghỉ được ở đây.
 
 ## Phần B
 
-## - [ ] Bước 5: `ZaloBotClient`: gọi API Zalo
+## - [x] Bước 5: `ZaloBotClient`: gọi API Zalo
 
 **5a.** Tạo file `Zalo/ZaloApiException.cs`:
 
@@ -255,7 +255,7 @@ public sealed class ZaloBotClient(HttpClient http, IOptions<ZaloOptions> options
 - **`using var httpResponse`**: tự giải phóng phản hồi HTTP sau khi đọc xong.
 - **`??` (null-coalescing)**: nếu vế trái là `null` thì lấy vế phải, ở đây là ném exception.
 
-### - [ ] 🧩 Bài tập 1: tự viết `SendMessageAsync`
+### - [x] 🧩 Bài tập 1: tự viết `SendMessageAsync`
 
 Thêm vào `ZaloBotClient`, ngay dưới `GetUpdateAsync`:
 
@@ -270,7 +270,7 @@ public async Task SendMessageAsync(string chatId, string text, CancellationToken
 - Nếu `response.Ok` là `false` thì ném `ZaloApiException`, giống dòng cuối của `GetUpdateAsync`.
 - Hàm trả về `Task` (không có `<T>`) nên không cần `return` giá trị nào.
 
-## - [ ] Bước 6: Đăng ký HttpClient (lớp bảo vệ token thứ hai)
+## - [x] Bước 6: Đăng ký HttpClient (lớp bảo vệ token thứ hai)
 
 Trong `Program.cs`, ngay sau đoạn `AddOptions` ở Bước 3, thêm:
 
@@ -293,7 +293,7 @@ builder.Services.AddHttpClient<ZaloBotClient>(client =>
 
 `dotnet build` phải ra 0 lỗi.
 
-## - [ ] Bước 7: `Worker`: vòng lặp long polling
+## - [x] Bước 7: `Worker`: vòng lặp long polling
 
 **Long polling** là cách app hỏi Zalo "có tin mới không?". Zalo giữ câu hỏi đó tối đa 30 giây: có tin thì trả lời ngay, hết giờ thì trả 408. Nhận xong thì app hỏi tiếp, lặp mãi. Cách này không cần địa chỉ công khai như webhook.
 
@@ -358,7 +358,7 @@ public sealed class Worker(ZaloBotClient zalo, IOptions<ZaloOptions> options, IL
 - **`catch (Exception ex)` + chờ 5 giây**: mất mạng, Zalo bảo trì (503)... thì ghi log rồi thử lại sau 5 giây. Thiếu khoảng chờ này, khi mất mạng vòng lặp sẽ quay liên tục, ghi hàng nghìn dòng log mỗi giây.
 - Log **không ghi nội dung tin nhắn** (dữ liệu cá nhân), chỉ ghi loại sự kiện.
 
-### - [ ] 🧩 Bài tập 2: tự viết `HandleAsync`
+### - [x] 🧩 Bài tập 2: tự viết `HandleAsync`
 
 Yêu cầu:
 1. Ghi log loại sự kiện: `logger.LogInformation("Received {EventName}", update.EventName);`
