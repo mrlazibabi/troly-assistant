@@ -62,7 +62,12 @@ Hiện tại:
   - `Notes`: `EFNoteRepository` (giới hạn 2000 ký tự; tìm kiếm lọc trong bộ nhớ).
   - `Migrations`: do `dotnet ef` sinh ra, có commit, không sửa tay.
 - `src/TroLy.Cli`: app console dùng `INoteRepository` qua Infrastructure (lệnh `note`, `ds`, `tim`, `xoa`, `thoat`), dùng để thử lõi.
-- `src/TroLy.Bot`: Worker Service, hiện vẫn là code mẫu của template (bot thật làm ở buổi 3).
+- `src/TroLy.Bot`: Worker Service, bot Zalo chạy long polling. Hiện chỉ nhắc lại tin của chủ (echo); buổi 4 nối với Core để ghi chú.
+  - `Zalo/ZaloOptions`: cấu hình `Zalo:BotToken`, `Zalo:OwnerChatId`, kiểm tra bằng `ValidateOnStart`.
+  - `Zalo/ZaloBotClient`: typed `HttpClient` (`GetUpdateAsync`, `SendMessageAsync`); JSON snake_case qua `JsonNamingPolicy.SnakeCaseLower`.
+  - `Zalo/ZaloModels`: các record DTO; `Zalo/ZaloApiException`: lỗi `ok: false` từ Zalo.
+  - `Worker`: vòng lặp `getUpdates`, chỉ xử lý tin từ `OwnerChatId`, lỗi thì chờ 5 giây rồi thử lại.
+  - Package: `Microsoft.Extensions.Hosting`, `Microsoft.Extensions.Http` (10.0.16).
 
 Dự kiến, thêm dần khi cần: `src/TroLy.Web` (Blazor), `src/TroLy.Tray` (biểu tượng khay Windows), `tests/TroLy.Core.Tests` (xUnit).
 
@@ -83,6 +88,11 @@ Lõi không phụ thuộc Zalo; kênh Zalo là một lớp riêng để đổi �
 
 - **Không bao giờ** đưa secret vào repo, log hay chat: token Zalo, API key, chat id. `appsettings.json` chỉ chứa giá trị rỗng.
 - Token Zalo nằm trong **đường dẫn** URL (`/bot<token>/sendMessage`). Log mặc định của HttpClient trong .NET chỉ che query string, không che đường dẫn, nên sẽ ghi lộ token. Phải hạ mức log của `System.Net.Http.HttpClient` xuống Warning, hoặc tự ghi log không kèm token. Thông báo lỗi cũng không được chứa URL đầy đủ.
+  - Đang áp dụng 2 lớp: `"System.Net.Http.HttpClient": "Warning"` trong `appsettings.json`, và `.RemoveAllLoggers()` khi đăng ký `AddHttpClient<ZaloBotClient>`. Client mới gọi Zalo cũng phải có `.RemoveAllLoggers()`.
+  - Token có dạng `<id>:<bí mật>`. Đường dẫn tương đối phải bắt đầu bằng `./` (`$"./bot{token}/{method}"`); nếu không, .NET coi `bot<id>` là scheme và **in phần đầu token trong câu báo lỗi exception**. `RemoveAllLoggers()` không chặn được loại lỗi này.
+  - Kiểm tra log bằng cách tìm **chính giá trị token** (từng phần trước và sau `:`), dùng `Select-String -SimpleMatch -Quiet`. Đừng chỉ tìm chữ `/bot` (xem bước 8b trong `docs/lessons/buoi-03.md`).
+  - Không ghi log nội dung tin nhắn hay chat id; chỉ ghi loại sự kiện.
+  - Người dùng dán lỗi vào chat: nhắc họ che token và chat id trước khi dán.
 - Bot chỉ xử lý tin từ `OwnerChatId`; tin của người khác thì bỏ qua.
 - File SQLite (`*.db`) chứa dữ liệu cá nhân: không commit, phải có sao lưu.
 - Trước mỗi commit: chạy `git status` và xem diff. Nếu lỡ lộ secret: **reset token hoặc key ngay**, vì xoá khỏi lịch sử Git là chưa đủ.
