@@ -78,7 +78,7 @@ Cập nhật lần cuối: 2026-12-18
 ## Câu hỏi mở
 
 - [x] Zalo Bot có tự nhắn được cho bạn sau hơn 24 giờ im lặng không? → **Có.** Ngày 2026-12-15, sau 10 ngày không nhắn cho bot, `sendMessage` vẫn tới được Zalo
-- [ ] Tin nhắn gửi cho bot *trước khi* gọi `getUpdates` có được Zalo giữ lại không? (lần thử đầu nhận về 408, chỉ thấy tin gửi trong lúc đang chờ) → kiểm chứng ở buổi 3
+- [x] Tin nhắn gửi cho bot *trước khi* gọi `getUpdates` có được Zalo giữ lại không? → **Không.** Ngày 2026-12-18, nhắn bot rồi đợi khoảng 1 phút mới gọi `getUpdates`: nhận về `ok=false, error_code=408`. Tin gửi lúc không có ai đang chờ (bot tắt) sẽ mất. Ngoài ra, khi không có tin, Zalo trả lỗi trong JSON chứ không ném lỗi HTTP
 - [ ] SQLite lưu `DateTimeOffset` dạng chữ nên không so sánh hay sắp xếp được trong truy vấn → buổi 5 (nhắc việc theo giờ) cần lưu dạng số, ví dụ dùng `DateTimeOffsetToBinaryConverter`
 - [ ] 3.000 tin mỗi tháng có đủ dùng không? Gói Pro 129.000đ/tháng đang "sắp ra mắt", chưa rõ hạn mức
 - [ ] Code âm lịch của Hồ Ngọc Đức dùng giấy phép gì? → kiểm tra ở buổi 7
@@ -92,6 +92,7 @@ Cập nhật lần cuối: 2026-12-18
 |---|---|
 | Zalo đổi điều khoản hoặc khoá bot không báo trước | Lõi tách khỏi kênh Zalo; sao lưu dữ liệu |
 | Hết hạn mức tin trong tháng | Gộp tin, đếm số tin đã gửi, cảnh báo khi dùng tới 80% |
+| Tin nhắn gửi lúc bot tắt bị mất (Zalo không giữ lại khi dùng `getUpdates`) | Chạy bot 24/7 (buổi 12); `/start` và README nói rõ điều này; cân nhắc webhook khi có máy chủ |
 | Lộ token hoặc API key | Dùng user-secrets, kiểm tra log, reset ngay khi lộ |
 | Mất máy hoặc lộ file `.db` (chứa ghi chú, thông tin người quen) | Khuyên bật BitLocker; sao lưu có mã hoá (buổi 12); không lưu dữ liệu nhạy cảm như số CCCD, mật khẩu |
 | Học bị đứt quãng | Mỗi buổi kết thúc bằng thứ chạy được và một commit |
