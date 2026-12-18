@@ -43,7 +43,7 @@ public sealed class ZaloBotClient(HttpClient http, IOptions<ZaloOptions> options
 
     private async Task<ZaloResponse<T>> PostAsync<T>(string method, object body, CancellationToken ct)
     {
-        using var httpResponse = await http.PostAsJsonAsync($"bot{options.Value.BotToken}/{method}", body, Json, ct);
+        using var httpResponse = await http.PostAsJsonAsync($"./bot{options.Value.BotToken}/{method}", body, Json, ct);
         var response = await httpResponse.Content.ReadFromJsonAsync<ZaloResponse<T>>(Json, ct);
 
         return response ?? throw new ZaloApiException((int?)httpResponse.StatusCode, "Empty response body");

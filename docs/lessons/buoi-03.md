@@ -234,7 +234,7 @@ public sealed class ZaloBotClient(HttpClient http, IOptions<ZaloOptions> options
     private async Task<ZaloResponse<T>> PostAsync<T>(string method, object body, CancellationToken ct)
     {
         using var httpResponse = await http.PostAsJsonAsync(
-            $"bot{options.Value.BotToken}/{method}", body, Json, ct);
+            $"./bot{options.Value.BotToken}/{method}", body, Json, ct);
 
         var response = await httpResponse.Content.ReadFromJsonAsync<ZaloResponse<T>>(Json, ct);
         return response ?? throw new ZaloApiException((int)httpResponse.StatusCode, "Empty response body");
@@ -250,7 +250,8 @@ public sealed class ZaloBotClient(HttpClient http, IOptions<ZaloOptions> options
 - **Hằng số `NoNewEventsErrorCode`**: đặt tên cho số 408 để người đọc hiểu ngay. Một con số trơ trọi giữa code (*magic number*) thì khó hiểu.
 - **Vì sao 408 trả về `null` mà không ném lỗi**: hết 30 giây không có tin mới là chuyện **bình thường** của long polling, không phải lỗi.
 - **`PostAsync<T>`**: hàm chung cho mọi lệnh gọi API, nên `getUpdates` và `sendMessage` không phải viết lặp.
-  - `$"bot{token}/{method}"` là đường dẫn tương đối, được ghép vào `BaseAddress` khai báo ở Bước 6.
+  - `$"./bot{token}/{method}"` là đường dẫn tương đối, được ghép vào `BaseAddress` khai báo ở Bước 6.
+  - ⚠️ **Bắt buộc có `./` ở đầu.** Token Zalo có dạng `<số>:<chuỗi bí mật>`. Thiếu `./` thì `.NET` hiểu phần trước dấu `:` là *scheme* (giống `https:`), coi cả chuỗi là URL tuyệt đối và ném `NotSupportedException`. Tệ hơn, câu báo lỗi đó **in luôn phần đầu token** ra log. Theo chuẩn URL (RFC 3986), đường dẫn tương đối có dấu `:` ở đoạn đầu thì phải bắt đầu bằng `./`.
   - **Không** gọi `EnsureSuccessStatusCode()`: Zalo trả lỗi bên trong JSON (`ok: false`), nên ta luôn đọc JSON để lấy mã lỗi.
 - **`using var httpResponse`**: tự giải phóng phản hồi HTTP sau khi đọc xong.
 - **`??` (null-coalescing)**: nếu vế trái là `null` thì lấy vế phải, ở đây là ném exception.
@@ -403,12 +404,16 @@ Nhắn `hi` cho bot, đợi bot trả lời, rồi Ctrl+C. Sau đó:
 
 ```powershell
 Remove-Item Env:Logging__LogLevel__Default
-Select-String -Path "$env:TEMP\troly-bot.log" -Pattern "zaloplatforms", "/bot"
+$s = dotnet user-secrets list --project src/TroLy.Bot --json | Select-Object -Skip 1 | Select-Object -SkipLast 1 | ConvertFrom-Json
+$parts = $s.'Zalo:BotToken'.Split(':')
+"Token trong log: " + (Select-String -Path "$env:TEMP\troly-bot.log" -SimpleMatch -Pattern $parts -Quiet)
+"URL trong log: " + (Select-String -Path "$env:TEMP\troly-bot.log" -Pattern "zaloplatforms" -Quiet)
 Remove-Item "$env:TEMP\troly-bot.log"
 ```
 
-- `Select-String` **không in ra dòng nào** nghĩa là log không chứa URL, tức không có token. Đạt ✅
-- Nếu có dòng in ra: **đừng dán vào chat**. Báo Claude là "có dòng khớp", rồi xoá file log.
+- Đoạn này tìm **chính token** trong log: tách token theo dấu `:` rồi tìm **từng phần**. `-Quiet` chỉ in `True` hoặc `False`, không in dòng log, nên không lộ gì ra màn hình.
+- Phải ra **2 dòng `False`** thì mới đạt ✅. Có dòng `True` thì báo Claude (chỉ báo True hay False, **không dán log**), và xoá file log.
+- Vì sao không chỉ tìm chữ `/bot`? Một exception có thể in token theo dạng khác, ví dụ `'bot123' scheme`. Tìm đúng giá trị token là chắc chắn nhất.
 - Nhờ `RemoveAllLoggers()`, kể cả ở mức `Trace` thì HttpClient cũng không ghi gì.
 
 **8c. Thiếu token thì app báo lỗi rõ ràng**
