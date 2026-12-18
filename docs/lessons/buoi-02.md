@@ -237,7 +237,7 @@ public class EFNoteRepository(TroLyDbContext db) : INoteRepository
 `HasMaxLength(2000)` **không** được SQLite kiểm tra; SQLite chấp nhận chuỗi dài bao nhiêu cũng được. Thêm kiểm tra trong `AddAsync`: nếu dài hơn 2.000 ký tự thì ném `ArgumentException`.
 *Câu hỏi để nghĩ:* nên kiểm tra trước hay sau khi `Trim()`?
 
-## - [ ] Bước 6: Tạo migration
+## - [x] Bước 6: Tạo migration
 
 ```powershell
 dotnet ef migrations add InitialCreate --project src/TroLy.Infrastructure --startup-project src/TroLy.Infrastructure
@@ -250,7 +250,7 @@ dotnet ef migrations add InitialCreate --project src/TroLy.Infrastructure --star
 - Lệnh tạo thư mục `src/TroLy.Infrastructure/Migrations`. Mở file `..._InitialCreate.cs` ra đọc: bạn sẽ thấy `CreateTable("Notes", ...)`.
 - Migration là code, **có commit**.
 
-## - [ ] Bước 7: App console dùng SQLite
+## - [x] Bước 7: App console dùng SQLite
 
 Trong `src/TroLy.Cli/Program.cs`:
 
@@ -275,7 +275,7 @@ INoteRepository notes = new EFNoteRepository(db);
 - **`MigrateAsync()`**: lần chạy đầu thì tạo file `troly.db` và bảng `Notes`. Những lần sau, nếu không có migration mới thì không làm gì.
 - **`INoteRepository notes = ...`**: biến có kiểu là interface. Phần code bên dưới chỉ biết "một nơi lưu ghi chú", không biết đó là SQLite.
 
-### - [ ] 🧩 Bài tập 3: sửa vòng lặp lệnh sang async
+### - [x] 🧩 Bài tập 3: sửa vòng lặp lệnh sang async
 
 Đổi các lời gọi `notes.Add(...)`, `notes.GetAll()`, `notes.Remove(...)`, `notes.Search(...)` thành phiên bản `Async`, có `await` phía trước.
 *Ví dụ:* `var note = await notes.AddAsync(line["note ".Length..]);`
