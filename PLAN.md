@@ -23,7 +23,7 @@ Cập nhật lần cuối: 2026-12-18
 |---|---|---|---|
 | 0 | Chuẩn bị: tạo bot Zalo, solution, user-secrets, Git | `getMe` trả về ok, bot nhắn được cho bạn, có commit đầu tiên | ✅ 2026-12-05 |
 | 1 | C# cơ bản: tạo `TroLy.Core` và một app console để thử | Thêm và xem được ghi chú trong bộ nhớ | ✅ 2026-12-05 (PR #1) |
-| 2 | Lưu dữ liệu bằng EF Core + SQLite | Tắt app bật lại, dữ liệu vẫn còn | ✅ 2026-12-18 |
+| 2 | Lưu dữ liệu bằng EF Core + SQLite | Tắt app bật lại, dữ liệu vẫn còn | ✅ 2026-12-18 (PR #2) |
 | 3 | Bot Zalo đầu tiên: HttpClient, long polling, che token khỏi log | Nhắn "hi", bot trả lời; log không có token | ⏳ Tiếp theo |
 | 4 | Ghi chú qua Zalo, lệnh `/start` (báo đây là bot và bot lưu dữ liệu gì) | `note`, `/ds`, `/xoa` chạy được từ điện thoại | ☐ |
 | 5 | Nhắc việc: BackgroundService, múi giờ | Bot nhắn lại đúng giờ. **Phát hành v0.1.0, công khai repo** | ☐ |

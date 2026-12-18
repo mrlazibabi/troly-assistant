@@ -299,7 +299,7 @@ Muốn xem tận mắt file dữ liệu:
 Get-Item "$env:LOCALAPPDATA\TroLy\troly.db"
 ```
 
-## - [ ] Bước 9: Review rồi commit
+## - [x] Bước 9: Review rồi commit
 
 1. `dotnet build` không có cảnh báo.
 2. Gửi Claude review: `INoteRepository.cs`, `EFNoteRepository.cs`, `Program.cs`.
