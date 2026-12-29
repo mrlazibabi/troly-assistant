@@ -1,10 +1,14 @@
 using Microsoft.Extensions.Options;
 using TroLy.Bot.Zalo;
+using TroLy.Core.Commands;
 
 namespace TroLy.Bot;
 
-public sealed class Worker(ZaloBotClient zalo, IOptions<ZaloOptions> options, ILogger<Worker> logger)
-    : BackgroundService
+public sealed class Worker(
+    ZaloBotClient zalo,
+    IServiceScopeFactory scopeFactory,
+    IOptions<ZaloOptions> options,
+    ILogger<Worker> logger) : BackgroundService
 {
     private const int PollTimeoutSeconds = 30;
     private const int MaxMessageLength = 2000;
@@ -42,22 +46,30 @@ public sealed class Worker(ZaloBotClient zalo, IOptions<ZaloOptions> options, IL
     }
 
     private async Task HandleAsync(ZaloUpdate update, CancellationToken ct)
-{
-    logger.LogInformation("Received {EventName}", update.EventName);
-    var message = update.Message!;
-
-    var reply = message.Text is null
-        ? "Mình mới hiểu tin nhắn chữ thôi."
-        : $"Bạn vừa gửi: {message.Text}";
-
-
-    const string ellipsis = "...";
-
-    if (reply.Length > MaxMessageLength)
     {
-        reply = reply[..(MaxMessageLength - ellipsis.Length)] + ellipsis;
-    }
+        logger.LogInformation("Received {EventName}", update.EventName);
+        var message = update.Message!;
 
-    await zalo.SendMessageAsync(message.Chat.Id, reply, ct);
-}
+        string reply;
+        if (message.Text is null)
+        {
+            reply = "Mình mới hiểu tin nhắn chữ thôi.";
+        }
+        else
+        {
+            await using var scope = scopeFactory.CreateAsyncScope();
+            var commands = scope.ServiceProvider.GetRequiredService<CommandHandler>();
+            reply = await commands.HandleAsync(message.Text, ct);
+        }
+
+
+        const string ellipsis = "...";
+
+        if (reply.Length > MaxMessageLength)
+        {
+            reply = reply[..(MaxMessageLength - ellipsis.Length)] + ellipsis;
+        }
+
+        await zalo.SendMessageAsync(message.Chat.Id, reply, ct);
+    }
 }
