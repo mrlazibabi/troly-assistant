@@ -1,5 +1,9 @@
+using Microsoft.EntityFrameworkCore;
 using TroLy.Bot;
 using TroLy.Bot.Zalo;
+using TroLy.Core.Commands;
+using TroLy.Infrastructure;
+using TroLy.Infrastructure.Data;
 
 var builder = Host.CreateApplicationBuilder(args);
 
@@ -18,7 +22,16 @@ builder.Services.AddHttpClient<ZaloBotClient>(client =>
 .UseSocketsHttpHandler((handler,_) => handler.PooledConnectionLifetime = TimeSpan.FromMinutes(5))
 .SetHandlerLifetime(Timeout.InfiniteTimeSpan);
 
+builder.Services.AddInfrastructure();
+builder.Services.AddScoped<CommandHandler>();
+
 builder.Services.AddHostedService<Worker>();
 
 var host = builder.Build();
-host.Run();
+using (var scope = host.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<TroLyDbContext>();
+    await db.Database.MigrateAsync();
+}
+
+await host.RunAsync();
