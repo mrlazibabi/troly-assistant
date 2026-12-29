@@ -424,7 +424,7 @@ dotnet run --project src/TroLy.Bot -- --Zalo:BotToken=
 
 Tham số dòng lệnh ghi đè user-secrets, ở đây đặt token thành rỗng. App phải dừng ngay với lỗi chứa `Zalo:BotToken is missing`.
 
-## - [ ] Bước 9: Review rồi commit
+## - [x] Bước 9: Review rồi commit
 
 1. `dotnet build` ra 0 cảnh báo.
 2. Nhờ Claude review: `ZaloBotClient.cs`, `Worker.cs`, `Program.cs`.
