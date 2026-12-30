@@ -623,7 +623,7 @@ README cần file `docs/images/demo.png`.
 4. Tạo thư mục `docs/images` và lưu file thành `docs/images/demo.png`.
 5. Xem lại README bằng Ctrl+Shift+V: ảnh phải hiện ra.
 
-## - [ ] D4. Commit trên máy (chưa push)
+## - [x] D4. Commit trên máy (chưa push)
 
 ```powershell
 git add LICENSE README.md SECURITY.md docs
@@ -634,7 +634,7 @@ git commit -m "docs: add README, LICENSE and SECURITY policy for v0.1.0"
 
 Phải ra `True`. **Chưa push**: phải quét secret ở bước D5 trước.
 
-## - [ ] D5. Quét secret trong toàn bộ lịch sử Git ⭐
+## - [x] D5. Quét secret trong toàn bộ lịch sử Git ⭐
 
 **5a. Cài gitleaks** (giấy phép MIT):
 
@@ -671,7 +671,7 @@ Remove-Variable s, history, parts
 - Phải ra **`False`, `False`, `True`**. Dòng `True` là đối chứng: nó chứng minh `$history` thật sự có nội dung.
 - Báo Claude đúng 3 dòng đó.
 
-## - [ ] D6. (Tuỳ chọn) Tạo lại token Zalo
+## - [x] D6. (Tuỳ chọn) Tạo lại token Zalo
 
 Ở buổi 3, **phần đầu** của token (trước dấu `:`) từng hiện trong một câu báo lỗi mà bạn dán vào chat với Claude. Phần bí mật (sau dấu `:`) chưa bao giờ lộ, và token chưa bao giờ nằm trong Git. Rủi ro thấp, nên bước này **tuỳ bạn**.
 
