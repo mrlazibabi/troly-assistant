@@ -23,9 +23,10 @@ builder.Services.AddHttpClient<ZaloBotClient>(client =>
 .SetHandlerLifetime(Timeout.InfiniteTimeSpan);
 
 builder.Services.AddInfrastructure();
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<CommandHandler>();
-
 builder.Services.AddHostedService<Worker>();
+builder.Services.AddHostedService<ReminderWorker>();
 
 var host = builder.Build();
 using (var scope = host.Services.CreateScope())

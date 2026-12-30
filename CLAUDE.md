@@ -57,18 +57,23 @@ Hiện tại:
 - `src/TroLy.Core`: thư viện lõi, không đụng IO, không tham chiếu EF Core.
   - `TroLy.Core.Notes`: `Note` (record), `INoteRepository` (AddAsync, GetAllAsync, RemoveAsync, SearchAsync).
   - `TroLy.Core.Text`: `VietnameseText.RemoveDiacritics` (bỏ dấu, dùng chung cho mọi chức năng tìm kiếm).
-  - `TroLy.Core.Commands`: `CommandHandler.HandleAsync(text)` nhận chuỗi, trả chuỗi trả lời; không biết gì về Zalo. Lệnh: `note <nội dung>` (không có `/`, không phân biệt hoa thường), `/ds`, `/tim`, `/xoa <id>`, `/start`; lệnh lạ thì trả danh sách lệnh. Mọi kênh (Bot, Cli) dùng chung class này.
+  - `TroLy.Core.Reminders`: `Reminder` (record: `DueAt`, `CreatedAt`, `SentAt?`), `IReminderRepository` (AddAsync, GetPendingAsync, GetDueAsync, MarkSentAsync, RemoveAsync chỉ xoá nhắc chưa gửi), `ReminderTimeParser.TryParse(input, now, zone, out dueAt, out text)`: hàm thuần, đọc `30p`, `15:30`/`7h30`/`9h` (đã qua thì ngày mai), `25/12 9h` (đã qua thì năm sau).
+  - `TroLy.Core.Time`: `VietnamTime.Zone` (`Asia/Ho_Chi_Minh`), `VietnamTime.Format` (`HH:mm dd/MM`).
+  - `TroLy.Core.Commands`: `CommandHandler(notes, reminders, TimeProvider)`, `HandleAsync(text)` nhận chuỗi, trả chuỗi trả lời; không biết gì về Zalo. Lệnh: `note <nội dung>` (không có `/`, không phân biệt hoa thường), `/ds`, `/tim`, `/xoa <id>`, `/nhac <giờ> <nội dung>`, `/nhac` (xem), `/xoanhac <id>`, `/start`; lệnh lạ thì trả danh sách lệnh. Mọi kênh (Bot, Cli) dùng chung class này.
 - `src/TroLy.Infrastructure`: phần IO, tham chiếu Core. EF Core + SQLite.
   - `DependencyInjection.AddInfrastructure()`: đăng ký `TroLyDbContext` và các repository (Scoped).
   - `Data`: `TroLyDbContext`, `TroLyDbContextFactory` (cho `dotnet ef` và Cli), `DbPaths`.
   - `Notes`: `EFNoteRepository` (giới hạn 2000 ký tự; tìm kiếm lọc trong bộ nhớ).
-  - `Migrations`: do `dotnet ef` sinh ra, có commit, không sửa tay.
-- `src/TroLy.Cli`: app console, tự `new` `EFNoteRepository` và `CommandHandler` (không dùng DI), lệnh giống bot cộng thêm `thoat`. Dùng để thử lõi.
+  - `Reminders`: `EFReminderRepository` (lưu UTC; `MarkSentAsync` dùng `ExecuteUpdateAsync`). Các cột thời gian của `Reminder` dùng `DateTimeOffsetToBinaryConverter` (INTEGER) để so sánh và sắp xếp được trong SQL; `Notes.CreatedAt` vẫn là TEXT.
+  - `Migrations`: do `dotnet ef` sinh ra, có commit, không sửa tay. Hiện có `InitialCreate`, `AddReminders`.
+- `src/TroLy.Cli`: app console, tự `new` `EFNoteRepository`, `EFReminderRepository` và `CommandHandler` (không dùng DI), lệnh giống bot cộng thêm `thoat`. Đặt và xem được nhắc nhưng không gửi nhắc. Dùng để thử lõi.
 - `src/TroLy.Bot`: Worker Service, bot Zalo chạy long polling, tham chiếu Infrastructure. Chạy migration khi khởi động rồi mới nhận tin.
   - `Zalo/ZaloOptions`: cấu hình `Zalo:BotToken`, `Zalo:OwnerChatId`, kiểm tra bằng `ValidateOnStart`.
   - `Zalo/ZaloBotClient`: typed `HttpClient` (`GetUpdateAsync`, `SendMessageAsync`); JSON snake_case qua `JsonNamingPolicy.SnakeCaseLower`.
   - `Zalo/ZaloModels`: các record DTO; `Zalo/ZaloApiException`: lỗi `ok: false` từ Zalo.
   - `Worker`: vòng lặp `getUpdates`, chỉ xử lý tin từ `OwnerChatId`, lỗi thì chờ 5 giây rồi thử lại. Mỗi tin nhắn tạo một scope (`IServiceScopeFactory.CreateAsyncScope`) để lấy `CommandHandler`; cắt câu trả lời ở 2000 ký tự.
+  - `ReminderWorker`: `PeriodicTimer` 30 giây (chạy ngay lần đầu, nên nhắc lỡ lúc bot tắt được gửi khi bật lại); mỗi lượt một scope; gửi tin trước rồi mới `MarkSentAsync` (thà trùng một tin còn hơn mất nhắc); log chỉ ghi id.
+  - `TimeProvider.System` đăng ký Singleton.
   - Package: `Microsoft.Extensions.Hosting`, `Microsoft.Extensions.Http` (10.0.16).
 
 Dự kiến, thêm dần khi cần: `src/TroLy.Web` (Blazor), `src/TroLy.Tray` (biểu tượng khay Windows), `tests/TroLy.Core.Tests` (xUnit).
@@ -81,7 +86,9 @@ Lõi không phụ thuộc Zalo; kênh Zalo là một lớp riêng để đổi �
 - Tên trong code và commit message bằng tiếng Anh. Tin nhắn bot gửi người dùng bằng tiếng Việt.
 - Commit theo Conventional Commits: `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`.
 - Bật Nullable; dùng async/await cho mọi thao tác IO và truyền `CancellationToken` xuống dưới.
-- Thời gian lưu dạng UTC (`DateTimeOffset`), hiển thị theo múi giờ `Asia/Ho_Chi_Minh`.
+- Thời gian lưu dạng UTC (`DateTimeOffset`), hiển thị theo múi giờ `Asia/Ho_Chi_Minh`. Chỉ đổi sang giờ Việt Nam ở 2 chỗ: khi đọc giờ người dùng gõ và khi hiển thị (`VietnamTime`).
+- Lấy giờ hiện tại qua `TimeProvider` (`clock.GetUtcNow()`), không gọi thẳng `DateTimeOffset.UtcNow` trong code cần test. Hàm tính toán theo giờ nhận `now` làm tham số (ví dụ `ReminderTimeParser`).
+- Cột `DateTimeOffset` mới mà cần lọc hay sắp xếp trong SQL thì dùng `HasConversion<DateTimeOffsetToBinaryConverter>()`; nếu không, SQLite báo lỗi lúc chạy (build vẫn qua). Không đổi kiểu cột đã có dữ liệu khi chưa có kế hoạch chuyển dữ liệu.
 - Package EF Core phải cùng số phiên bản chính với .NET: dự án ở .NET 10 (LTS) thì dùng EF Core `10.0.x`, và công cụ `dotnet-ef` cũng `10.0.x`. Khi `dotnet add package` thì luôn ghi `--version`, vì bản mới nhất (11) chỉ chạy trên .NET 11.
 - Trong truy vấn EF (trên `db.<Bảng>`) chỉ dùng thứ dịch được sang SQL. Hàm C# tự viết (ví dụ `VietnameseText.RemoveDiacritics`) chỉ gọi sau khi đã `ToListAsync`; nếu không, build vẫn qua nhưng chạy sẽ ném `InvalidOperationException`.
 - Ràng buộc dữ liệu (độ dài, rỗng) kiểm tra trong code C#, vì SQLite không kiểm tra `HasMaxLength`. Kiểm tra trên đúng giá trị sẽ lưu (sau `Trim()`).
@@ -95,7 +102,7 @@ Lõi không phụ thuộc Zalo; kênh Zalo là một lớp riêng để đổi �
 - Token Zalo nằm trong **đường dẫn** URL (`/bot<token>/sendMessage`). Log mặc định của HttpClient trong .NET chỉ che query string, không che đường dẫn, nên sẽ ghi lộ token. Phải hạ mức log của `System.Net.Http.HttpClient` xuống Warning, hoặc tự ghi log không kèm token. Thông báo lỗi cũng không được chứa URL đầy đủ.
   - Đang áp dụng 2 lớp: `"System.Net.Http.HttpClient": "Warning"` trong `appsettings.json`, và `.RemoveAllLoggers()` khi đăng ký `AddHttpClient<ZaloBotClient>`. Client mới gọi Zalo cũng phải có `.RemoveAllLoggers()`.
   - Token có dạng `<id>:<bí mật>`. Đường dẫn tương đối phải bắt đầu bằng `./` (`$"./bot{token}/{method}"`); nếu không, .NET coi `bot<id>` là scheme và **in phần đầu token trong câu báo lỗi exception**. `RemoveAllLoggers()` không chặn được loại lỗi này.
-  - Kiểm tra log bằng cách tìm **chính giá trị token** (từng phần trước và sau `:`), dùng `Select-String -SimpleMatch -Quiet`. Đừng chỉ tìm chữ `/bot` (xem bước 8b trong `docs/lessons/buoi-03.md`).
+  - Kiểm tra log bằng cách tìm **chính giá trị token** (từng phần trước và sau `:`), dùng `Select-String -SimpleMatch -Quiet`. Đừng chỉ tìm chữ `/bot` (xem bước 8b trong `docs/lessons/buoi-03.md`). Mỗi lần kiểm tra phải có **đối chứng**: tìm thêm một chuỗi chắc chắn có trong log (ví dụ `Bot started`) và phải ra `True`, nếu không thì `False` có thể chỉ vì file rỗng. Đợi khoảng 10 giây sau sự kiện cần kiểm tra rồi mới Ctrl+C, vì Ctrl+C dừng cả `Tee-Object`.
   - Không ghi log nội dung tin nhắn hay chat id; chỉ ghi loại sự kiện.
   - EF Core: `"Microsoft.EntityFrameworkCore": "Warning"` trong `appsettings.json`; **không** bật `EnableSensitiveDataLogging` (sẽ in nội dung ghi chú). Kiểm tra bằng cách gửi một ghi chú có chữ lạ rồi tìm chữ đó trong log (bước 7, `docs/lessons/buoi-04.md`).
   - Người dùng dán lỗi vào chat: nhắc họ che token và chat id trước khi dán.
