@@ -62,6 +62,7 @@ public sealed class Worker(
             reply = await commands.HandleAsync(message.Text, ct);
         }
 
+        reply = reply.ReplaceLineEndings("\n");
 
         const string ellipsis = "...";
 
