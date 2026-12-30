@@ -1,6 +1,6 @@
 # Kế hoạch TroLy
 
-Cập nhật lần cuối: 2026-12-29
+Cập nhật lần cuối: 2026-12-30
 
 ## Mục tiêu
 
@@ -25,8 +25,8 @@ Cập nhật lần cuối: 2026-12-29
 | 1 | C# cơ bản: tạo `TroLy.Core` và một app console để thử | Thêm và xem được ghi chú trong bộ nhớ | ✅ 2026-12-05 (PR #1) |
 | 2 | Lưu dữ liệu bằng EF Core + SQLite | Tắt app bật lại, dữ liệu vẫn còn | ✅ 2026-12-18 (PR #2) |
 | 3 | Bot Zalo đầu tiên: HttpClient, long polling, che token khỏi log | Nhắn "hi", bot trả lời; log không có token | ✅ 2026-12-18 (PR #3) |
-| 4 | Ghi chú qua Zalo, lệnh `/start` (báo đây là bot và bot lưu dữ liệu gì) | `note`, `/ds`, `/xoa` chạy được từ điện thoại | ⏳ Đang làm (nhánh `feat/zalo-notes`) |
-| 5 | Nhắc việc: BackgroundService, múi giờ | Bot nhắn lại đúng giờ. **Phát hành v0.1.0, công khai repo** | ☐ |
+| 4 | Ghi chú qua Zalo, lệnh `/start` (báo đây là bot và bot lưu dữ liệu gì) | `note`, `/ds`, `/xoa` chạy được từ điện thoại | ✅ 2026-12-29 (PR #4) |
+| 5 | Nhắc việc: BackgroundService, múi giờ | Bot nhắn lại đúng giờ. **Phát hành v0.1.0, công khai repo** | ⏳ Nhắc việc xong 2026-12-30 (nhánh `feat/reminders`); còn phần D: phát hành và công khai |
 | 6 | Việc định kỳ và giấy tờ hết hạn; unit test (xUnit); GitHub Actions | Test chạy xanh trên GitHub | ☐ |
 | 7 | Âm lịch và ngày giỗ | `/am` trả đúng ngày âm; test khớp ngày Tết của nhiều năm | ☐ |
 | 8 | Sổ quan hệ: quan hệ nhiều bảng trong EF Core | Ghi lần gặp, bot nhắc khi lâu chưa liên lạc | ☐ |
@@ -79,12 +79,16 @@ Cập nhật lần cuối: 2026-12-29
 | 2026-12-29 | Xử lý lệnh nằm trong Core (`CommandHandler`: chuỗi vào, chuỗi ra); Bot và Cli dùng chung | Đổi hay thêm kênh không phải viết lại logic; test được mà không cần Zalo (buổi 6) |
 | 2026-12-29 | Lệnh ghi chú là `note` (không có `/`); các lệnh khác có `/`; không phân biệt hoa thường | `note` dùng nhiều nhất, gõ `/` trên điện thoại mất công; bàn phím hay tự viết hoa chữ đầu |
 | 2026-12-29 | Id ghi chú không dùng lại (SQLite `AUTOINCREMENT`), số bị nhảy là bình thường | Dùng lại id thì `/xoa` theo tin `/ds` cũ hoặc nhắc việc có thể trỏ nhầm ghi chú |
+| 2026-12-30 | Nhắc việc đọc giờ theo cú pháp cố định (`30p`, `15:30`, `7h30`, `9h`, `25/12 9h`), không dùng AI | Chạy chắc chắn, test được; câu tự nhiên để buổi 9 (AI, tuỳ chọn) |
+| 2026-12-30 | `ReminderWorker` gửi tin trước rồi mới đánh dấu đã gửi; kiểm tra mỗi 30 giây | Nếu app chết giữa chừng thì trùng một tin, còn hơn mất nhắc; trễ tối đa 30 giây là chấp nhận được |
+| 2026-12-30 | Nhắc đã gửi được giữ lại làm lịch sử, `/xoanhac` chỉ huỷ nhắc chưa gửi | Không mất dấu những gì đã nhắc; buổi 11 có chức năng xoá toàn bộ dữ liệu |
+| 2026-12-30 | Mọi lần kiểm tra log phải có đối chứng (một chuỗi chắc chắn có trong log) | Lần đầu kiểm tra ở buổi 5 ra `False` vì dòng log chưa kịp ghi vào file; `False` không có đối chứng thì không chứng minh được gì |
 
 ## Câu hỏi mở
 
 - [x] Zalo Bot có tự nhắn được cho bạn sau hơn 24 giờ im lặng không? → **Có.** Ngày 2026-12-15, sau 10 ngày không nhắn cho bot, `sendMessage` vẫn tới được Zalo
 - [x] Tin nhắn gửi cho bot *trước khi* gọi `getUpdates` có được Zalo giữ lại không? → **Không.** Ngày 2026-12-18, nhắn bot rồi đợi khoảng 1 phút mới gọi `getUpdates`: nhận về `ok=false, error_code=408`. Tin gửi lúc không có ai đang chờ (bot tắt) sẽ mất. Ngoài ra, khi không có tin, Zalo trả lỗi trong JSON chứ không ném lỗi HTTP
-- [ ] SQLite lưu `DateTimeOffset` dạng chữ nên không so sánh hay sắp xếp được trong truy vấn → buổi 5 (nhắc việc theo giờ) cần lưu dạng số, ví dụ dùng `DateTimeOffsetToBinaryConverter`
+- [x] SQLite lưu `DateTimeOffset` dạng chữ nên không so sánh hay sắp xếp được trong truy vấn → **Dùng `DateTimeOffsetToBinaryConverter` cho các cột thời gian của `Reminder`** (lưu INTEGER, so sánh và sắp xếp được trong SQL). `Notes.CreatedAt` giữ TEXT vì chỉ sắp xếp ghi chú theo Id; đổi kiểu cột đang có dữ liệu thì phải chuyển đổi dữ liệu (2026-12-29)
 - [ ] 3.000 tin mỗi tháng có đủ dùng không? Gói Pro 129.000đ/tháng đang "sắp ra mắt", chưa rõ hạn mức
 - [ ] Code âm lịch của Hồ Ngọc Đức dùng giấy phép gì? → kiểm tra ở buổi 7
 - [ ] Luật Bảo vệ dữ liệu cá nhân (91/2025/QH15) có miễn trừ cho mục đích cá nhân, gia đình không? Gửi dữ liệu sổ quan hệ sang Claude API (ra nước ngoài) cần lưu ý gì? → tra ở buổi 8 và 9

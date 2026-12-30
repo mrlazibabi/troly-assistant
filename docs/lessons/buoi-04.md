@@ -350,7 +350,7 @@ Chứng minh lõi không phụ thuộc kênh: viết lại vòng lặp trong `sr
 - Trong vòng lặp: gặp `thoat` thì dừng, còn lại thì `Console.WriteLine(await commands.HandleAsync(line));`.
 - Toàn bộ khối `if/else` cho `note`, `ds`, `tim`, `xoa` sẽ biến mất, chỉ còn vài dòng. Sửa dòng giới thiệu lệnh, vì giờ lệnh là `/ds`, `/tim`, `/xoa`.
 
-## - [ ] Bước 8: Review rồi commit
+## - [x] Bước 8: Review rồi commit
 
 1. `dotnet build` ra 0 cảnh báo.
 2. Nhờ Claude review: `CommandHandler.cs`, `DependencyInjection.cs`, `Program.cs`, `Worker.cs`.
