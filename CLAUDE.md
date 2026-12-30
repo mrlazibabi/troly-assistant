@@ -24,6 +24,7 @@ Chủ dự án là sinh viên Kỹ thuật phần mềm đang học .NET. Dự �
   ▶️ Làm tiếp: <dán lại đầy đủ hướng dẫn của bước cần làm tiếp, gồm cả lệnh và code>
   ⏭️ Còn lại: <các bước sau đó, mỗi bước một dòng>
   ```
+- Lệnh có chỗ cần điền (`<token>`, `<email>`): ghi rõ ngay cạnh lệnh là phải thay **cả** dấu `<>` và không để dấu cách thừa. Người dùng đã 2 lần giữ lại `<>` hoặc dấu cách (email, token). Lệnh terminal thì nhắc gõ vào terminal (Ctrl+`), không gõ vào file đang mở.
 - Nếu không rõ người dùng đang ở bước nào: xem checkbox trong file buổi và `git status`, rồi hỏi lại một câu ngắn.
 
 ## Lệnh
@@ -79,6 +80,9 @@ Hiện tại:
 Dự kiến, thêm dần khi cần: `src/TroLy.Web` (Blazor), `src/TroLy.Tray` (biểu tượng khay Windows), `tests/TroLy.Core.Tests` (xUnit).
 
 Quy trình Git: mỗi buổi một nhánh `feat/...`, gộp vào `main` qua Pull Request.
+Repo công khai từ 2026-12-30: `github.com/mrlazibabi/troly-assistant` (tên cũ `ZL_Assistant`). Commit dùng email noreply của GitHub; GitHub đang bật chặn push lộ email (lỗi `GH007`).
+Phát hành: annotated tag `vX.Y.Z` trên `main` (`git tag -a`), rồi tạo GitHub Release. Trước mỗi lần phát hành chạy `gitleaks git --redact -v` và tìm chính giá trị token, chat id trong `git log --all -p` (xem D5 trong `docs/lessons/buoi-05.md`).
+Dependabot security updates đang bật: PR của Dependabot phải build và chạy thử trước khi merge.
 Lõi không phụ thuộc Zalo; kênh Zalo là một lớp riêng để đổi được kênh khác.
 
 ## Quy ước code
@@ -96,7 +100,7 @@ Lõi không phụ thuộc Zalo; kênh Zalo là một lớp riêng để đổi �
 - Id là mã cố định (SQLite `AUTOINCREMENT`), không dùng lại kể cả khi xoá hết. Không đánh số lại hay hiển thị số thứ tự thay cho id, vì `/xoa` và nhắc việc trỏ theo id.
 - Phần bắt lệnh phải chịu được kiểu gõ trên điện thoại: chữ hoa đầu câu, dấu cách thừa, xuống dòng.
 
-## Bảo mật (bắt buộc, vì repo công khai)
+## Bảo mật (bắt buộc, repo đã công khai)
 
 - **Không bao giờ** đưa secret vào repo, log hay chat: token Zalo, API key, chat id. `appsettings.json` chỉ chứa giá trị rỗng.
 - Token Zalo nằm trong **đường dẫn** URL (`/bot<token>/sendMessage`). Log mặc định của HttpClient trong .NET chỉ che query string, không che đường dẫn, nên sẽ ghi lộ token. Phải hạ mức log của `System.Net.Http.HttpClient` xuống Warning, hoặc tự ghi log không kèm token. Thông báo lỗi cũng không được chứa URL đầy đủ.
@@ -115,6 +119,8 @@ Lõi không phụ thuộc Zalo; kênh Zalo là một lớp riêng để đổi �
 
 - Gói miễn phí: 3.000 tin gửi mỗi tháng, tối đa 50 người dùng mỗi bot. Nên gộp tin và đếm hạn mức.
 - `getUpdates` (long polling) và webhook không dùng cùng lúc được. Mỗi tin tối đa 2.000 ký tự, tin dài hơn phải cắt.
+- Zalo hiển thị `\r\n` thành 2 lần xuống dòng. File code trên máy là CRLF (`core.autocrlf=true`), nên raw string `"""` chứa `\r\n`. `Worker` gọi `reply.ReplaceLineEndings("\n")` trước khi cắt và gửi; tin gửi từ chỗ khác (ví dụ `ReminderWorker`) có nhiều dòng thì cũng phải làm vậy.
+- Lỗi `404 Not Found` từ Zalo API gần như luôn là token sai (thừa dấu cách, còn `<>`, dán token cũ).
 - Phải báo cho người dùng biết đây là bot tự động và bot lưu những dữ liệu gì (lệnh `/start`).
 - Nội dung do AI tạo phải gắn nhãn rõ ràng, theo một định dạng cố định (ví dụ tiền tố `[AI]`).
 - Không dùng tên hoặc logo Zalo làm tên dự án hay biểu tượng. README phải ghi rõ dự án không liên kết với Zalo hay VNG. Không chép mã hay tài liệu của Zalo vào repo.

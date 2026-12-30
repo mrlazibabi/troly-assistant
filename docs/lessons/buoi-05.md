@@ -683,7 +683,7 @@ Nếu muốn làm cho yên tâm:
    ```
 3. Chạy bot, nhắn `/start` để chắc token mới hoạt động.
 
-## - [ ] D7. Push, mở PR, merge
+## - [x] D7. Push, mở PR, merge
 
 ```powershell
 git push -u origin chore/release-v0.1.0
@@ -697,7 +697,7 @@ git pull
 git branch -d chore/release-v0.1.0
 ```
 
-## - [ ] D8. Đổi tên repo thành `troly-assistant`
+## - [x] D8. Đổi tên repo thành `troly-assistant`
 
 1. Trên GitHub, mở repo → **Settings** → **General** → ô **Repository name**, sửa thành `troly-assistant` → **Rename**.
 2. Cập nhật địa chỉ remote trên máy:
@@ -712,7 +712,7 @@ git fetch
 
 Tên hiển thị của bot trên Zalo ("Bot zlAssistant") cũng có chữ "zl". Nếu muốn, đổi trong trang quản lý bot. Việc này không bắt buộc cho bước công khai.
 
-## - [ ] D9. Gắn tag `v0.1.0` và tạo GitHub Release
+## - [x] D9. Gắn tag `v0.1.0` và tạo GitHub Release
 
 **9a. Tag** (trên `main` đã cập nhật):
 
@@ -744,7 +744,7 @@ Bản phát hành đầu tiên của TroLy: trợ lý cá nhân tự host chạy
 Cách cài đặt: xem README.
 ```
 
-## - [ ] D10. Chuyển sang Public và bật các tính năng bảo mật
+## - [x] D10. Chuyển sang Public và bật các tính năng bảo mật
 
 **Lần cuối trước khi bấm:** D5 đã ra `no leaks found` và `False`, `False`, `True` chưa? Chưa thì quay lại D5.
 
@@ -759,7 +759,7 @@ Cách cài đặt: xem README.
 - Description: `Trợ lý cá nhân tự host chạy trên Zalo Bot, viết bằng .NET 10: ghi chú và nhắc việc`
 - Topics: `dotnet`, `csharp`, `efcore`, `sqlite`, `chatbot`, `personal-assistant`, `self-hosted`, `vietnamese`
 
-## - [ ] D11. Kiểm tra từ góc nhìn người ngoài
+## - [x] D11. Kiểm tra từ góc nhìn người ngoài
 
 Mở **cửa sổ ẩn danh** (Ctrl+Shift+N), **không** đăng nhập, vào `https://github.com/mrlazibabi/troly-assistant`:
 - [ ] README hiển thị đúng, có ảnh demo, ảnh không lộ tên hay ảnh đại diện.

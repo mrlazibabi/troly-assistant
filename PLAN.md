@@ -26,8 +26,8 @@ Cập nhật lần cuối: 2026-12-30
 | 2 | Lưu dữ liệu bằng EF Core + SQLite | Tắt app bật lại, dữ liệu vẫn còn | ✅ 2026-12-18 (PR #2) |
 | 3 | Bot Zalo đầu tiên: HttpClient, long polling, che token khỏi log | Nhắn "hi", bot trả lời; log không có token | ✅ 2026-12-18 (PR #3) |
 | 4 | Ghi chú qua Zalo, lệnh `/start` (báo đây là bot và bot lưu dữ liệu gì) | `note`, `/ds`, `/xoa` chạy được từ điện thoại | ✅ 2026-12-29 (PR #4) |
-| 5 | Nhắc việc: BackgroundService, múi giờ | Bot nhắn lại đúng giờ. **Phát hành v0.1.0, công khai repo** | ⏳ Nhắc việc xong 2026-12-30 (PR #5); còn phần D: phát hành và công khai |
-| 6 | Việc định kỳ và giấy tờ hết hạn; unit test (xUnit); GitHub Actions | Test chạy xanh trên GitHub | ☐ |
+| 5 | Nhắc việc: BackgroundService, múi giờ | Bot nhắn lại đúng giờ. **Phát hành v0.1.0, công khai repo** | ✅ 2026-12-30 (PR #5, #6; v0.1.0; repo công khai) |
+| 6 | Việc định kỳ và giấy tờ hết hạn; unit test (xUnit); GitHub Actions | Test chạy xanh trên GitHub | ⏳ Tiếp theo |
 | 7 | Âm lịch và ngày giỗ | `/am` trả đúng ngày âm; test khớp ngày Tết của nhiều năm | ☐ |
 | 8 | Sổ quan hệ: quan hệ nhiều bảng trong EF Core | Ghi lần gặp, bot nhắc khi lâu chưa liên lạc | ☐ |
 | 9 | AI hiểu câu tự nhiên (tuỳ chọn, gắn nhãn `[AI]`) | "chiều mai 3h nhắc gọi anh Nam" tạo đúng lời nhắc | ☐ |
@@ -36,20 +36,20 @@ Cập nhật lần cuối: 2026-12-30
 | 12 | Chạy 24/7: Windows Service hoặc Docker; log; sao lưu | Bot tự chạy khi bật máy, có bản sao lưu hằng ngày | ☐ |
 | 13 | Biểu tượng trên khay hệ thống Windows | Bấm vào thấy việc hôm nay và ngày âm, có thông báo Windows. **Phát hành v1.0.0** | ☐ |
 
-## Việc phải xong trước khi công khai repo (cuối buổi 5)
+## Việc phải xong trước khi công khai repo (cuối buổi 5) ✅ công khai ngày 2026-12-30
 
-- [ ] `LICENSE`: giấy phép MIT, ghi tên bạn và năm 2026
-- [ ] `README.md`: giới thiệu, ảnh hoặc GIF demo, cách cài, cách cấu hình secret, dữ liệu lưu ở đâu và gửi đi đâu
-- [ ] README ghi rõ: dự án không liên kết với Zalo hay VNG; người tự chạy phải tự chấp nhận điều khoản của Zalo Bot (và của Anthropic nếu bật AI)
-- [ ] README có mục **Dữ liệu và quyền riêng tư**: tác giả không thu thập gì; dữ liệu nằm trong file SQLite trên máy người dùng; liệt kê chính xác dữ liệu nào gửi tới Zalo, Anthropic (nếu bật AI), Open-Meteo; khuyên bật mã hoá ổ đĩa (BitLocker)
-- [ ] README không có tuyên bố không chứng minh được (ví dụ "an toàn tuyệt đối", "chính thức")
-- [ ] Xem lại tên repo `ZL_Assistant`: "ZL" có thể bị hiểu là viết tắt của Zalo → cân nhắc đổi sang tên trung tính trước khi công khai (đổi tên repo trên GitHub rất dễ)
-- [ ] `SECURITY.md`: cách báo lỗ hổng; phải làm gì khi lộ token
+- [x] `LICENSE`: giấy phép MIT, ghi tên bạn và năm 2026
+- [x] `README.md`: giới thiệu, ảnh hoặc GIF demo, cách cài, cách cấu hình secret, dữ liệu lưu ở đâu và gửi đi đâu
+- [x] README ghi rõ: dự án không liên kết với Zalo hay VNG; người tự chạy phải tự chấp nhận điều khoản của Zalo Bot (và của Anthropic nếu bật AI)
+- [x] README có mục **Dữ liệu và quyền riêng tư**: tác giả không thu thập gì; dữ liệu nằm trong file SQLite trên máy người dùng; liệt kê chính xác dữ liệu nào gửi tới Zalo, Anthropic (nếu bật AI), Open-Meteo; khuyên bật mã hoá ổ đĩa (BitLocker). **Khi thêm AI (buổi 9) và thời tiết (buổi 10) phải bổ sung mục này và câu về điều khoản Anthropic**
+- [x] README không có tuyên bố không chứng minh được (ví dụ "an toàn tuyệt đối", "chính thức")
+- [x] Xem lại tên repo `ZL_Assistant` → đã đổi thành `troly-assistant` (2026-12-30)
+- [x] `SECURITY.md`: cách báo lỗ hổng; phải làm gì khi lộ token
 - [x] `.gitignore` có thêm: `*.db`, `*.db-shm`, `*.db-wal`, `.env`, `*.local.json`
 - [x] `appsettings.json` chỉ chứa giá trị rỗng
-- [ ] Quét toàn bộ lịch sử Git để chắc không có secret (dùng gitleaks)
+- [x] Quét toàn bộ lịch sử Git để chắc không có secret (gitleaks 8.30.1: `no leaks found`; tìm chính token và chat id: không có, có đối chứng)
 - [x] Đọc log khi chạy, chắc chắn không có token (buổi 3, 4, 5, có đối chứng)
-- [ ] Trên GitHub: bật secret scanning, push protection, Dependabot alerts và private vulnerability reporting
+- [x] Trên GitHub: bật secret scanning, push protection, Dependabot alerts và private vulnerability reporting
 
 ## Nhật ký quyết định
 
@@ -96,7 +96,7 @@ Cập nhật lần cuối: 2026-12-30
 - [ ] Code âm lịch của Hồ Ngọc Đức dùng giấy phép gì? → kiểm tra ở buổi 7
 - [ ] Luật Bảo vệ dữ liệu cá nhân (91/2025/QH15) có miễn trừ cho mục đích cá nhân, gia đình không? Gửi dữ liệu sổ quan hệ sang Claude API (ra nước ngoài) cần lưu ý gì? → tra ở buổi 8 và 9
 - [ ] Buổi 9 dùng model Claude nào? (dự kiến Haiku 5.5 vì rẻ; bạn quyết định)
-- [x] Tên cuối cùng của repo trên GitHub? → `ZL_Assistant` (2026-12-05)
+- [x] Tên cuối cùng của repo trên GitHub? → `ZL_Assistant` (2026-12-05), đổi thành `troly-assistant` (2026-12-30)
 
 ## Rủi ro
 
