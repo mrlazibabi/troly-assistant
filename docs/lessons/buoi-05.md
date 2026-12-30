@@ -558,18 +558,218 @@ Mở PR `feat/reminders` → `main`, merge, rồi `git switch main` và `git pul
 
 # Lần 2: Phát hành v0.1.0 và công khai repo (Phần D)
 
-Làm vào **một ngày khác**. Khi bắt đầu, nhắn Claude "bắt đầu phần D buổi 5". Claude sẽ soạn chi tiết từng bước, vì một số công cụ (gitleaks) và màn hình cài đặt của GitHub cần kiểm tra lại phiên bản lúc đó. Danh sách việc lấy từ mục "Việc phải xong trước khi công khai repo" trong PLAN.md:
+**Mục tiêu:** repo `troly-assistant` ở chế độ **Public**, có README, LICENSE, SECURITY.md, bản phát hành `v0.1.0`, và đã quét sạch secret trong **toàn bộ** lịch sử Git.
 
-- [ ] D1. `LICENSE` (MIT, tên bạn, năm 2026)
-- [ ] D2. `README.md`: giới thiệu, ảnh chụp màn hình, cách cài và cấu hình secret, mục **Dữ liệu và quyền riêng tư**, câu "không liên kết với Zalo hay VNG". Claude soạn nháp, bạn sửa theo giọng của mình.
-- [ ] D3. `SECURITY.md`: cách báo lỗ hổng, phải làm gì khi lộ token
-- [ ] D4. Quét **toàn bộ lịch sử Git** tìm secret bằng gitleaks. Nhớ lần lộ phần đầu token ở buổi 3: tin đó chỉ nằm trong chat, không nằm trong Git, nhưng vẫn phải quét để chắc chắn.
-- [ ] D5. Cân nhắc **reset token Zalo** trước khi công khai, cho yên tâm (sau đó `dotnet user-secrets set` lại trong terminal của bạn).
-- [ ] D6. Quyết định tên repo: giữ `ZL_Assistant` hay đổi sang tên trung tính (ví dụ `troly`)
-- [ ] D7. Gắn tag `v0.1.0` và tạo GitHub Release
-- [ ] D8. Chuyển repo sang Public. Bật secret scanning, push protection, Dependabot alerts và private vulnerability reporting
+**Vì sao phải cẩn thận:** công khai là **không rút lại được**. Chuyển về Private sau đó cũng vô ích, vì trong vài phút, bot của người khác có thể đã clone repo. Mọi thứ trong lịch sử Git (kể cả commit cũ, email trong commit) đều lộ ra. Vì vậy phải quét **trước** khi bấm Public.
+
+**Các quyết định đã chốt (2026-12-30):**
+- Commit từ nay dùng email ẩn danh (noreply) của GitHub. Commit cũ vẫn giữ Gmail.
+- Đổi tên repo từ `ZL_Assistant` thành `troly-assistant`.
+- LICENSE ghi tên `LeTuanAnh` (tên trong git config).
+
+## - [x] D0. Ẩn email trong các commit từ nay
+
+1. Trên GitHub: ảnh đại diện → **Settings** → **Emails**.
+2. Tick **Keep my email addresses private**. Ngay dưới đó GitHub hiện địa chỉ dạng `<số>+mrlazibabi@users.noreply.github.com`. Copy địa chỉ này.
+3. Tick **Block command line pushes that expose my email**. Từ nay, nếu lỡ commit bằng Gmail thì GitHub sẽ từ chối push.
+4. Trong terminal:
+
+```powershell
+git config --global user.email "<địa chỉ noreply vừa copy>"
+"Đang dùng noreply: " + ((git config user.email) -like '*@users.noreply.github.com')
+```
+
+Phải ra `True`.
+
+- `--global` áp dụng cho mọi repo trên máy. Hợp lý, vì repo nào lên GitHub cũng nên dùng địa chỉ này.
+- Commit cũ vẫn ghi Gmail: đó là lựa chọn của bạn, để khỏi phải viết lại lịch sử. Sau này, khi push mà gặp lỗi `GH007: Your push would publish a private email address`, thì báo Claude.
+- Khi bạn merge PR trên web, GitHub tự dùng địa chỉ noreply.
+
+## - [x] D1. Tạo nhánh
+
+```powershell
+cd E:\MyApp\TroLy
+git switch main
+git pull
+git switch -c chore/release-v0.1.0
+git status
+```
+
+Sẽ thấy 3 file mới mà Claude đã soạn: `LICENSE`, `README.md`, `SECURITY.md`, cùng `docs/lessons/buoi-05.md` đã sửa.
+
+## - [x] D2. Đọc và sửa README, SECURITY.md, LICENSE
+
+Claude soạn nháp, **bạn là người chịu trách nhiệm** về những gì repo nói ra. Mở từng file và đọc kỹ.
+
+**README.md:**
+- [ ] Mọi câu đều **đúng sự thật** với code hiện tại. Không có câu nào kiểu "an toàn tuyệt đối" hay "chính thức".
+- [ ] Có câu "Không liên kết... với Zalo hoặc VNG".
+- [ ] Mục **Dữ liệu và quyền riêng tư** khớp với những gì bot thật sự lưu.
+- [ ] Sửa giọng văn cho giống bạn, nhất là phần "Quá trình học". Nhà tuyển dụng sẽ đọc đoạn này.
+- [ ] Đoạn tiếng Anh ngắn ở đầu là để nhà tuyển dụng nước ngoài hiểu nhanh. Muốn bỏ thì cứ bỏ.
+- Bấm **Ctrl+Shift+V** trong VS Code để xem README hiển thị thế nào.
+
+**SECURITY.md:** cách báo lỗ hổng riêng tư (dùng tính năng của GitHub, bật ở bước D9) và việc phải làm khi lộ token.
+
+**LICENSE:** văn bản MIT chuẩn, **không sửa** phần nội dung. Chỉ sửa tên nếu muốn, ví dụ viết thành `Lê Tuấn Anh`.
+
+## - [x] D3. Ảnh demo cho README
+
+README cần file `docs/images/demo.png`.
+
+1. Tạo vài ghi chú và nhắc việc **giả** để chụp, ví dụ `note mua sữa`, `/nhac 9h họp nhóm`, `/ds`, `/nhac`. **Không chụp ghi chú thật** của bạn.
+2. Chụp màn hình khung chat Zalo bằng **Win + Shift + S**.
+3. Dán vào **Paint**. Dùng hình chữ nhật tô kín để che **tên, ảnh đại diện của bạn**, cùng mọi thông tin cá nhân khác. Cắt (Crop) chỉ giữ khung chat.
+4. Tạo thư mục `docs/images` và lưu file thành `docs/images/demo.png`.
+5. Xem lại README bằng Ctrl+Shift+V: ảnh phải hiện ra.
+
+## - [ ] D4. Commit trên máy (chưa push)
+
+```powershell
+git add LICENSE README.md SECURITY.md docs
+git status
+git commit -m "docs: add README, LICENSE and SECURITY policy for v0.1.0"
+"Commit dùng noreply: " + ((git log -1 --format=%ae) -like '*@users.noreply.github.com')
+```
+
+Phải ra `True`. **Chưa push**: phải quét secret ở bước D5 trước.
+
+## - [ ] D5. Quét secret trong toàn bộ lịch sử Git ⭐
+
+**5a. Cài gitleaks** (giấy phép MIT):
+
+```powershell
+winget install -e --id Gitleaks.Gitleaks
+```
+
+**Đóng terminal, mở terminal mới** (để Windows nhận đường dẫn mới), rồi:
+
+```powershell
+cd E:\MyApp\TroLy
+gitleaks version
+gitleaks git --redact -v
+```
+
+- `gitleaks git` quét **mọi commit** trong lịch sử, không chỉ các file hiện có. Nó biết nhận dạng hàng trăm loại secret phổ biến (khoá API, mật khẩu, private key...).
+- `--redact` che giá trị secret khi in ra, để kết quả quét không tự làm lộ secret.
+- Kết quả mong đợi: dòng cuối có `no leaks found`.
+- Nếu ra `leaks found: N`: **dừng lại**, đừng push. Báo Claude **chỉ con số N và tên rule** (cột `RuleID`), không dán gì khác.
+
+**5b. Tìm chính token và chat id của bạn** (gitleaks không biết định dạng token Zalo, nên phải tự tìm):
+
+```powershell
+$s = dotnet user-secrets list --project src/TroLy.Bot --json | Select-Object -Skip 1 | Select-Object -SkipLast 1 | ConvertFrom-Json
+$history = (git log --all -p) -join "`n"
+$parts = $s.'Zalo:BotToken'.Split(':')
+"Token trong lịch sử Git: " + [bool]($parts | Where-Object { $history.Contains($_) })
+"Chat id trong lịch sử Git: " + $history.Contains($s.'Zalo:OwnerChatId')
+"Đối chứng: " + $history.Contains("ReminderWorker")
+Remove-Variable s, history, parts
+```
+
+- `git log --all -p` in **toàn bộ nội dung thay đổi** của mọi commit trên mọi nhánh, gồm cả commit message.
+- Phải ra **`False`, `False`, `True`**. Dòng `True` là đối chứng: nó chứng minh `$history` thật sự có nội dung.
+- Báo Claude đúng 3 dòng đó.
+
+## - [ ] D6. (Tuỳ chọn) Tạo lại token Zalo
+
+Ở buổi 3, **phần đầu** của token (trước dấu `:`) từng hiện trong một câu báo lỗi mà bạn dán vào chat với Claude. Phần bí mật (sau dấu `:`) chưa bao giờ lộ, và token chưa bao giờ nằm trong Git. Rủi ro thấp, nên bước này **tuỳ bạn**.
+
+Nếu muốn làm cho yên tâm:
+1. Vào trang quản lý bot của Zalo, tìm chức năng tạo lại token. Nếu không có thì bỏ qua bước này.
+2. Lưu token mới trong terminal của bạn (**không** gửi qua chat):
+   ```powershell
+   dotnet user-secrets set "Zalo:BotToken" "<token mới>" --project src/TroLy.Bot
+   ```
+3. Chạy bot, nhắn `/start` để chắc token mới hoạt động.
+
+## - [ ] D7. Push, mở PR, merge
+
+```powershell
+git push -u origin chore/release-v0.1.0
+```
+
+Mở PR `chore/release-v0.1.0` → `main` (tiêu đề gợi ý: `docs: README, LICENSE, SECURITY for v0.1.0`). Trên trang PR, bấm tab **Files changed** và xem README hiển thị trên GitHub, nhất là ảnh demo. Merge, rồi:
+
+```powershell
+git switch main
+git pull
+git branch -d chore/release-v0.1.0
+```
+
+## - [ ] D8. Đổi tên repo thành `troly-assistant`
+
+1. Trên GitHub, mở repo → **Settings** → **General** → ô **Repository name**, sửa thành `troly-assistant` → **Rename**.
+2. Cập nhật địa chỉ remote trên máy:
+
+```powershell
+git remote set-url origin https://github.com/mrlazibabi/troly-assistant.git
+git remote -v
+git fetch
+```
+
+`git fetch` chạy không lỗi là xong. GitHub tự chuyển hướng link cũ, nhưng đổi luôn cho rõ ràng.
+
+Tên hiển thị của bot trên Zalo ("Bot zlAssistant") cũng có chữ "zl". Nếu muốn, đổi trong trang quản lý bot. Việc này không bắt buộc cho bước công khai.
+
+## - [ ] D9. Gắn tag `v0.1.0` và tạo GitHub Release
+
+**9a. Tag** (trên `main` đã cập nhật):
+
+```powershell
+git switch main
+git pull
+git tag -a v0.1.0 -m "TroLy v0.1.0: notes and reminders over Zalo"
+git push origin v0.1.0
+```
+
+- **Tag** là một cái nhãn gắn vào một commit, đánh dấu "đây là bản 0.1.0". `-a` tạo annotated tag, có ghi người tạo, ngày và lời nhắn.
+- **Semantic Versioning** (`MAJOR.MINOR.PATCH`): `0.x` nghĩa là còn đang phát triển, cách dùng có thể thay đổi. Lên `1.0.0` ở buổi 13.
+
+**9b. Release:** trên GitHub → **Releases** (cột bên phải) → **Draft a new release** → **Choose a tag**: `v0.1.0` → tiêu đề `v0.1.0` → dán nội dung sau (sửa theo ý bạn) → **Publish release**.
+
+```markdown
+Bản phát hành đầu tiên của TroLy: trợ lý cá nhân tự host chạy trên Zalo Bot.
+
+## Tính năng
+- Ghi chú: `note`, `/ds`, `/tim` (không phân biệt dấu tiếng Việt), `/xoa`
+- Nhắc việc theo giờ Việt Nam: `/nhac 15:30 ...`, `/nhac 30p ...`, `/nhac 25/12 9h ...`, `/xoanhac`
+- Nhắc đến hạn lúc bot tắt sẽ được gửi khi bot bật lại
+- Chỉ phục vụ chủ bot; `/start` cho biết bot lưu những dữ liệu gì
+
+## Giới hạn
+- Tin gửi cho bot lúc bot đang tắt sẽ bị mất
+- Mới chạy thử trên Windows
+
+Cách cài đặt: xem README.
+```
+
+## - [ ] D10. Chuyển sang Public và bật các tính năng bảo mật
+
+**Lần cuối trước khi bấm:** D5 đã ra `no leaks found` và `False`, `False`, `True` chưa? Chưa thì quay lại D5.
+
+**10a. Public:** repo → **Settings** → **General** → kéo xuống cuối, mục **Danger Zone** → **Change repository visibility** → **Change to public**. GitHub bắt gõ tên repo để xác nhận.
+
+**10b. Bật bảo mật:** repo → **Settings** → mục **Security** ở cột bên trái → **Advanced Security** (tên mục có thể hơi khác tuỳ lúc GitHub cập nhật giao diện). Bật (**Enable**):
+- [ ] **Private vulnerability reporting**: người khác báo lỗ hổng riêng cho bạn, như đã viết trong SECURITY.md.
+- [ ] **Dependabot alerts**: báo khi một package bạn dùng (EF Core...) có lỗ hổng đã biết.
+- [ ] **Secret scanning** và **Push protection**: GitHub chặn push nếu phát hiện secret. Đây là lớp bảo vệ thứ hai, sau thói quen `git diff` của bạn.
+
+**10c. Phần About** (biểu tượng bánh răng cạnh chữ **About** ở trang chính của repo):
+- Description: `Trợ lý cá nhân tự host chạy trên Zalo Bot, viết bằng .NET 10: ghi chú và nhắc việc`
+- Topics: `dotnet`, `csharp`, `efcore`, `sqlite`, `chatbot`, `personal-assistant`, `self-hosted`, `vietnamese`
+
+## - [ ] D11. Kiểm tra từ góc nhìn người ngoài
+
+Mở **cửa sổ ẩn danh** (Ctrl+Shift+N), **không** đăng nhập, vào `https://github.com/mrlazibabi/troly-assistant`:
+- [ ] README hiển thị đúng, có ảnh demo, ảnh không lộ tên hay ảnh đại diện.
+- [ ] Tab **Security** có nút **Report a vulnerability**.
+- [ ] Mục **Releases** có `v0.1.0`.
+- [ ] Bấm thử vài file (`appsettings.json`, `PLAN.md`): không có gì bạn không muốn người khác đọc.
+
+Xong thì báo Claude. Claude sẽ đánh dấu buổi 5 ✅ trong PLAN.md và tick danh sách việc trước khi công khai.
 
 ---
 
 **Ghi chú:**
-- Buổi 6: việc định kỳ, giấy tờ hết hạn, **unit test** với xUnit (`ReminderTimeParser` và `CommandHandler` là hai thứ test đầu tiên, nhờ `now` là tham số và có `TimeProvider`), và GitHub Actions.
+- Buổi 6: việc định kỳ, giấy tờ hết hạn, **unit test** với xUnit (`ReminderTimeParser` và `CommandHandler` là hai thứ test đầu tiên, nhờ `now` là tham số và có `TimeProvider`), và GitHub Actions. Từ buổi 6, repo đã công khai: mọi commit đều được người khác nhìn thấy.
