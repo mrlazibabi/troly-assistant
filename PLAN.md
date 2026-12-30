@@ -26,7 +26,7 @@ Cập nhật lần cuối: 2026-12-30
 | 2 | Lưu dữ liệu bằng EF Core + SQLite | Tắt app bật lại, dữ liệu vẫn còn | ✅ 2026-12-18 (PR #2) |
 | 3 | Bot Zalo đầu tiên: HttpClient, long polling, che token khỏi log | Nhắn "hi", bot trả lời; log không có token | ✅ 2026-12-18 (PR #3) |
 | 4 | Ghi chú qua Zalo, lệnh `/start` (báo đây là bot và bot lưu dữ liệu gì) | `note`, `/ds`, `/xoa` chạy được từ điện thoại | ✅ 2026-12-29 (PR #4) |
-| 5 | Nhắc việc: BackgroundService, múi giờ | Bot nhắn lại đúng giờ. **Phát hành v0.1.0, công khai repo** | ⏳ Nhắc việc xong 2026-12-30 (nhánh `feat/reminders`); còn phần D: phát hành và công khai |
+| 5 | Nhắc việc: BackgroundService, múi giờ | Bot nhắn lại đúng giờ. **Phát hành v0.1.0, công khai repo** | ⏳ Nhắc việc xong 2026-12-30 (PR #5); còn phần D: phát hành và công khai |
 | 6 | Việc định kỳ và giấy tờ hết hạn; unit test (xUnit); GitHub Actions | Test chạy xanh trên GitHub | ☐ |
 | 7 | Âm lịch và ngày giỗ | `/am` trả đúng ngày âm; test khớp ngày Tết của nhiều năm | ☐ |
 | 8 | Sổ quan hệ: quan hệ nhiều bảng trong EF Core | Ghi lần gặp, bot nhắc khi lâu chưa liên lạc | ☐ |

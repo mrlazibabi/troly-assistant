@@ -526,7 +526,7 @@ Phải ra **`False`, `False`, `True`, `True`** và một con số lớn hơn 0.
 - 2 dòng `True` là **đối chứng** (positive control): chúng chứng minh file log có ghi được, và `ReminderWorker` thật sự đã gửi trong lần chạy này. Nếu thiếu đối chứng thì `False` ở 2 dòng đầu có thể chỉ vì file rỗng, chứ không phải vì log sạch.
 - Báo Claude đúng 5 dòng đó, **không dán log**.
 
-## - [ ] Bài tập 4 (tuỳ chọn): Báo nhắc bị trễ
+## - [x] Bài tập 4 (tuỳ chọn): Báo nhắc bị trễ
 
 Khi bot tắt lâu, nhắc gửi muộn mà không nói gì thì dễ hiểu lầm. Sửa `SendDueRemindersAsync`:
 
@@ -534,7 +534,7 @@ Khi bot tắt lâu, nhắc gửi muộn mà không nói gì thì dễ hiểu l�
 - Nếu `late > TimeSpan.FromMinutes(5)` thì gửi `$"⏰ Nhắc (trễ {(int)late.TotalMinutes} phút): {reminder.Text}"`, còn không thì giữ như cũ.
 - Thử lại tình huống bot tắt ở bước 10, lần này đợi khoảng 7 phút.
 
-## - [ ] Bước 12: Review rồi commit
+## - [x] Bước 12: Review rồi commit
 
 1. `dotnet build` ra 0 cảnh báo.
 2. Nhờ Claude review: `EFReminderRepository.cs`, `ReminderTimeParser.cs`, `CommandHandler.cs`, `ReminderWorker.cs`, file migration.
