@@ -45,10 +45,10 @@ Cập nhật lần cuối: 2026-12-30
 - [ ] README không có tuyên bố không chứng minh được (ví dụ "an toàn tuyệt đối", "chính thức")
 - [ ] Xem lại tên repo `ZL_Assistant`: "ZL" có thể bị hiểu là viết tắt của Zalo → cân nhắc đổi sang tên trung tính trước khi công khai (đổi tên repo trên GitHub rất dễ)
 - [ ] `SECURITY.md`: cách báo lỗ hổng; phải làm gì khi lộ token
-- [ ] `.gitignore` có thêm: `*.db`, `*.db-shm`, `*.db-wal`, `.env`, `*.local.json`
-- [ ] `appsettings.json` chỉ chứa giá trị rỗng
+- [x] `.gitignore` có thêm: `*.db`, `*.db-shm`, `*.db-wal`, `.env`, `*.local.json`
+- [x] `appsettings.json` chỉ chứa giá trị rỗng
 - [ ] Quét toàn bộ lịch sử Git để chắc không có secret (dùng gitleaks)
-- [ ] Đọc log khi chạy, chắc chắn không có token
+- [x] Đọc log khi chạy, chắc chắn không có token (buổi 3, 4, 5, có đối chứng)
 - [ ] Trên GitHub: bật secret scanning, push protection, Dependabot alerts và private vulnerability reporting
 
 ## Nhật ký quyết định
@@ -83,6 +83,9 @@ Cập nhật lần cuối: 2026-12-30
 | 2026-12-30 | `ReminderWorker` gửi tin trước rồi mới đánh dấu đã gửi; kiểm tra mỗi 30 giây | Nếu app chết giữa chừng thì trùng một tin, còn hơn mất nhắc; trễ tối đa 30 giây là chấp nhận được |
 | 2026-12-30 | Nhắc đã gửi được giữ lại làm lịch sử, `/xoanhac` chỉ huỷ nhắc chưa gửi | Không mất dấu những gì đã nhắc; buổi 11 có chức năng xoá toàn bộ dữ liệu |
 | 2026-12-30 | Mọi lần kiểm tra log phải có đối chứng (một chuỗi chắc chắn có trong log) | Lần đầu kiểm tra ở buổi 5 ra `False` vì dòng log chưa kịp ghi vào file; `False` không có đối chứng thì không chứng minh được gì |
+| 2026-12-30 | Đổi tên repo `ZL_Assistant` thành `troly-assistant` trước khi công khai | "ZL" dễ bị hiểu là viết tắt của Zalo; tên mới trung tính và rõ nghĩa với người đọc CV |
+| 2026-12-30 | Commit từ nay dùng email noreply của GitHub, bật chặn push lộ email; không viết lại lịch sử cũ (commit cũ vẫn có Gmail) | Tránh spam khi repo công khai; viết lại lịch sử phải force-push và làm hỏng liên kết của các PR cũ |
+| 2026-12-30 | README viết tiếng Việt, có một đoạn tóm tắt tiếng Anh ở đầu | Người dùng bot là người Việt; nhà tuyển dụng nước ngoài vẫn hiểu nhanh dự án làm gì |
 
 ## Câu hỏi mở
 
