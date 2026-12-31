@@ -5,4 +5,7 @@
     <Project Path="src/TroLy.Core/TroLy.Core.csproj" />
     <Project Path="src/TroLy.Infrastructure/TroLy.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TroLy.Core.Tests/TroLy.Core.Tests.csproj" />
+  </Folder>
 </Solution>
