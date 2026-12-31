@@ -460,7 +460,7 @@ Mở PR trên GitHub. Trong PR, kéo xuống phần checks: phải thấy **CI /
 
 Nếu ❌: bấm Details, tìm bước đỏ đầu tiên, chụp ảnh gửi mình. Log CI không có secret, nhưng vẫn nên nhìn qua trước khi dán.
 
-## - [ ] Bước 11 (tuỳ chọn): Huy hiệu và bảo vệ nhánh
+## - [x] Bước 11 (tuỳ chọn): Huy hiệu và bảo vệ nhánh
 
 **a) Huy hiệu CI trong README.** Thêm dòng sau ngay dưới tiêu đề `# ...` đầu tiên của `README.md`:
 
@@ -496,6 +496,13 @@ Viết thử test cho `"29/2 9h sinh nhật"` với `Now` là ngày 31/12/2026.
 Câu hỏi: kết quả có phụ thuộc vào **năm thật trên máy** (không phải `Now`) không? Gợi ý: xem `DateOnly.TryParseExact(first, "d/M", ...)` dùng năm nào khi chuỗi không có năm, rồi xem năm 2026 và năm 2028 khác nhau ở đâu.
 
 Chưa cần sửa. Chỉ cần trả lời được và ghi lại, nếu đúng là lỗi thì Lần 2 sẽ sửa cùng parser.
+
+**Kết quả (2026-12-31):** test `LeapDay_UsesYearFromNow` đỏ. Nguyên nhân: chuỗi `"d/M"` không có năm, nên `TryParseExact` lấy **năm thật trên máy** (2026, không nhuận) và `29/2` bị từ chối. Năm 2028 thì parse được, nhưng tiếp theo `new DateOnly(today.Year, 2, 29)` sẽ ném exception nếu `today` rơi vào năm không nhuận. Kết quả phụ thuộc giờ thật, đúng thứ ta muốn tránh.
+
+**Sửa (nhánh `fix/leap-day`):**
+1. Kiểm tra ngày/tháng hợp lệ bằng một năm nhuận cố định: `DateOnly.TryParseExact($"{first}/2000", "d/M/yyyy", ...)`. Năm 2000 là năm nhuận, nên mọi ngày có thật (kể cả 29/2) đều qua, còn `31/2` vẫn bị từ chối.
+2. Thay đoạn "đã qua thì năm sau" bằng vòng lặp tìm năm gần nhất (tính từ năm của `now`) mà ngày đó tồn tại và chưa qua. Tối đa 8 năm, vì khoảng cách dài nhất giữa hai năm nhuận là 8 năm (2096 → 2104).
+3. Đổi tên test thành `LeapDay_PicksNextLeapYear` cho đúng ý. Chạy `dotnet test`, phải ra `succeeded: 22`.
 
 ---
 
