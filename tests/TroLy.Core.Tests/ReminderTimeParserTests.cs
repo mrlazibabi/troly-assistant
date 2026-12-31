@@ -56,4 +56,23 @@ public class ReminderTimeParserTests
         Assert.False(ok);
     }
 
+    [Fact]
+    public void LeapDay_UsesYearFromNow()
+    {
+        // Arrange: Now là ngày 31/12/2026
+        string input = "29/2 9h sinh nhật";
+
+        // Act
+        var ok = ReminderTimeParser.TryParse(
+            input,
+            Now,
+            VietnamTime.Zone,
+            out var dueAt,
+            out var text);
+
+        // Assert
+        Assert.True(ok);
+        Assert.Equal(Vn(2028, 2, 29, 9, 0), dueAt);
+        Assert.Equal("sinh nhật", text);
+    }
 }
