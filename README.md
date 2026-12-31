@@ -1,4 +1,5 @@
 # TroLy
+[![CI](https://github.com/mrlazibabi/troly-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/mrlazibabi/troly-assistant/actions/workflows/ci.yml)
 
 Trợ lý cá nhân tự host, trò chuyện qua Zalo Bot: ghi chú và nhắc việc đúng giờ, ngay trong Zalo trên điện thoại. Viết bằng .NET 10.
 
