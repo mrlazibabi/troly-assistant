@@ -427,7 +427,7 @@ YAML dùng **thụt lề bằng dấu cách** (không dùng Tab) để thể hi�
 - **Không** bao giờ thêm token Zalo vào GitHub Secrets để "test thật" trong CI.
 - Không dùng `pull_request_target`. Kiểu này chạy code của PR từ người lạ với quyền cao hơn.
 
-## - [ ] Bước 10: Commit, push, mở PR
+## - [x] Bước 10: Commit, push, mở PR
 
 ```powershell
 git status
@@ -477,7 +477,7 @@ Người xem CV thấy ngay dự án có test và test đang xanh.
 
 Từ đó, PR có test đỏ sẽ không merge được. Bước này làm **sau khi** CI đã chạy ít nhất một lần, vì GitHub chỉ gợi ý tên check đã từng chạy.
 
-## - [ ] Bước 12: Review và merge
+## - [x] Bước 12: Review và merge
 
 Báo mình review trước khi merge. Sau khi merge:
 
