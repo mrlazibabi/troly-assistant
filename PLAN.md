@@ -27,7 +27,7 @@ Cập nhật lần cuối: 2026-12-30
 | 3 | Bot Zalo đầu tiên: HttpClient, long polling, che token khỏi log | Nhắn "hi", bot trả lời; log không có token | ✅ 2026-12-18 (PR #3) |
 | 4 | Ghi chú qua Zalo, lệnh `/start` (báo đây là bot và bot lưu dữ liệu gì) | `note`, `/ds`, `/xoa` chạy được từ điện thoại | ✅ 2026-12-29 (PR #4) |
 | 5 | Nhắc việc: BackgroundService, múi giờ | Bot nhắn lại đúng giờ. **Phát hành v0.1.0, công khai repo** | ✅ 2026-12-30 (PR #5, #6; v0.1.0; repo công khai) |
-| 6 | Việc định kỳ và giấy tờ hết hạn; unit test (xUnit); GitHub Actions | Test chạy xanh trên GitHub | ⏳ Tiếp theo |
+| 6 | Việc định kỳ và giấy tờ hết hạn; unit test (xUnit); GitHub Actions | Test chạy xanh trên GitHub | 🔄 Lần 1 xong 2026-12-31 (PR #7: 21 test, CI xanh, bảo vệ `main`); Lần 2 (định kỳ, giấy tờ) còn lại |
 | 7 | Âm lịch và ngày giỗ | `/am` trả đúng ngày âm; test khớp ngày Tết của nhiều năm | ☐ |
 | 8 | Sổ quan hệ: quan hệ nhiều bảng trong EF Core | Ghi lần gặp, bot nhắc khi lâu chưa liên lạc | ☐ |
 | 9 | AI hiểu câu tự nhiên (tuỳ chọn, gắn nhãn `[AI]`) | "chiều mai 3h nhắc gọi anh Nam" tạo đúng lời nhắc | ☐ |
@@ -86,6 +86,9 @@ Cập nhật lần cuối: 2026-12-30
 | 2026-12-30 | Đổi tên repo `ZL_Assistant` thành `troly-assistant` trước khi công khai | "ZL" dễ bị hiểu là viết tắt của Zalo; tên mới trung tính và rõ nghĩa với người đọc CV |
 | 2026-12-30 | Commit từ nay dùng email noreply của GitHub, bật chặn push lộ email; không viết lại lịch sử cũ (commit cũ vẫn có Gmail) | Tránh spam khi repo công khai; viết lại lịch sử phải force-push và làm hỏng liên kết của các PR cũ |
 | 2026-12-30 | README viết tiếng Việt, có một đoạn tóm tắt tiếng Anh ở đầu | Người dùng bot là người Việt; nhà tuyển dụng nước ngoài vẫn hiểu nhanh dự án làm gì |
+| 2026-12-31 | Buổi 6 viết unit test trước, việc định kỳ và giấy tờ sau | Có test giữ chức năng cũ trước khi sửa parser và `ReminderWorker` |
+| 2026-12-31 | Test dùng đồ giả tự viết (`List` trong bộ nhớ, `FixedTimeProvider`), không thêm thư viện mock hay `Microsoft.Extensions.TimeProvider.Testing` | Vài dòng code, dễ đọc, không thêm package |
+| 2026-12-31 | Bảo vệ `main` bằng ruleset: bắt buộc PR và check `build-test` xanh, chặn force push và xoá, không ai bypass kể cả chủ repo | Repo công khai; code có test đỏ không vào được `main`; giữ thói quen đi qua PR |
 
 ## Câu hỏi mở
 

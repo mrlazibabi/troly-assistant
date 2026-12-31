@@ -33,7 +33,7 @@ Chủ dự án là sinh viên Kỹ thuật phần mềm đang học .NET. Dự �
 dotnet build
 dotnet run --project src/TroLy.Cli   # app console để thử phần lõi
 dotnet run --project src/TroLy.Bot
-dotnet test                      # từ buổi 6
+dotnet test                      # unit test (tests/TroLy.Core.Tests); CI chạy lại trên GitHub
 
 # Tạo migration khi đổi model (tên migration viết PascalCase, ví dụ AddReminders)
 dotnet ef migrations add <Tên> --project src/TroLy.Infrastructure --startup-project src/TroLy.Infrastructure
@@ -77,18 +77,24 @@ Hiện tại:
   - `TimeProvider.System` đăng ký Singleton.
   - Package: `Microsoft.Extensions.Hosting`, `Microsoft.Extensions.Http` (10.0.16).
 
-Dự kiến, thêm dần khi cần: `src/TroLy.Web` (Blazor), `src/TroLy.Tray` (biểu tượng khay Windows), `tests/TroLy.Core.Tests` (xUnit).
+- `tests/TroLy.Core.Tests`: xUnit (mẫu `dotnet new xunit`: xunit 2.9.3, xunit.runner.visualstudio, Microsoft.NET.Test.Sdk, coverlet.collector), chỉ tham chiếu Core.
+  - `ReminderTimeParserTests`, `CommandHandlerTests`.
+  - `Fakes/`: `FixedTimeProvider` (đồng hồ cố định), `FakeNoteRepository`, `FakeReminderRepository` (lưu trong `List`, id tăng dần không dùng lại).
+- `.github/workflows/ci.yml`: GitHub Actions trên `ubuntu-latest`, chạy restore → build → test (Release) khi push lên `main` và khi có PR. `permissions: contents: read`, không dùng secret.
+
+Dự kiến, thêm dần khi cần: `src/TroLy.Web` (Blazor), `src/TroLy.Tray` (biểu tượng khay Windows).
 
 Quy trình Git: mỗi buổi một nhánh `feat/...`, gộp vào `main` qua Pull Request.
+`main` có ruleset `protect-main` (từ 2026-12-31): bắt buộc PR và check `build-test` xanh, chặn force push và xoá nhánh, không ai được bypass. Cập nhật tài liệu (PLAN.md, CLAUDE.md) cũng phải đi qua nhánh và PR, không push thẳng lên `main`.
 Repo công khai từ 2026-12-30: `github.com/mrlazibabi/troly-assistant` (tên cũ `ZL_Assistant`). Commit dùng email noreply của GitHub; GitHub đang bật chặn push lộ email (lỗi `GH007`).
 Phát hành: annotated tag `vX.Y.Z` trên `main` (`git tag -a`), rồi tạo GitHub Release. Trước mỗi lần phát hành chạy `gitleaks git --redact -v` và tìm chính giá trị token, chat id trong `git log --all -p` (xem D5 trong `docs/lessons/buoi-05.md`).
-Dependabot security updates đang bật: PR của Dependabot phải build và chạy thử trước khi merge.
+Dependabot security updates đang bật: CI tự build và test PR của Dependabot; vẫn phải chạy thử bot trên máy trước khi merge.
 Lõi không phụ thuộc Zalo; kênh Zalo là một lớp riêng để đổi được kênh khác.
 
 ## Quy ước code
 
 - Tên trong code và commit message bằng tiếng Anh. Tin nhắn bot gửi người dùng bằng tiếng Việt.
-- Commit theo Conventional Commits: `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`.
+- Commit theo Conventional Commits: `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`, `ci:`.
 - Bật Nullable; dùng async/await cho mọi thao tác IO và truyền `CancellationToken` xuống dưới.
 - Thời gian lưu dạng UTC (`DateTimeOffset`), hiển thị theo múi giờ `Asia/Ho_Chi_Minh`. Chỉ đổi sang giờ Việt Nam ở 2 chỗ: khi đọc giờ người dùng gõ và khi hiển thị (`VietnamTime`).
 - Lấy giờ hiện tại qua `TimeProvider` (`clock.GetUtcNow()`), không gọi thẳng `DateTimeOffset.UtcNow` trong code cần test. Hàm tính toán theo giờ nhận `now` làm tham số (ví dụ `ReminderTimeParser`).
@@ -99,6 +105,7 @@ Lõi không phụ thuộc Zalo; kênh Zalo là một lớp riêng để đổi �
 - `DbContext`, repository và `CommandHandler` là **Scoped**. Không inject chúng vào Singleton (`Worker`, `BackgroundService` nói chung): tạo scope cho mỗi đơn vị công việc. Lỗi captive dependency chỉ bị phát hiện ở môi trường Development.
 - Id là mã cố định (SQLite `AUTOINCREMENT`), không dùng lại kể cả khi xoá hết. Không đánh số lại hay hiển thị số thứ tự thay cho id, vì `/xoa` và nhắc việc trỏ theo id.
 - Phần bắt lệnh phải chịu được kiểu gõ trên điện thoại: chữ hoa đầu câu, dấu cách thừa, xuống dòng.
+- Test: không dùng giờ thật (truyền `now` cố định hoặc `FixedTimeProvider`), không dùng SQLite hay Zalo (dùng đồ giả trong `Fakes/`). Chuỗi nhiều dòng chỉ kiểm tra bằng `StartsWith`/`Contains`, vì file trên Windows là CRLF còn trên CI Linux là LF. Logic mới không tầm thường thì kèm test; test mới phải được thấy đỏ một lần.
 
 ## Bảo mật (bắt buộc, repo đã công khai)
 
@@ -111,6 +118,7 @@ Lõi không phụ thuộc Zalo; kênh Zalo là một lớp riêng để đổi �
   - EF Core: `"Microsoft.EntityFrameworkCore": "Warning"` trong `appsettings.json`; **không** bật `EnableSensitiveDataLogging` (sẽ in nội dung ghi chú). Kiểm tra bằng cách gửi một ghi chú có chữ lạ rồi tìm chữ đó trong log (bước 7, `docs/lessons/buoi-04.md`).
   - Người dùng dán lỗi vào chat: nhắc họ che token và chat id trước khi dán.
 - Bot chỉ xử lý tin từ `OwnerChatId`; tin của người khác thì bỏ qua.
+- CI không cần và không được chứa secret: không thêm token Zalo hay API key vào GitHub Secrets để "test thật". Workflow giữ `permissions: contents: read`, không dùng `pull_request_target` (chạy code PR của người lạ với quyền cao).
 - File SQLite (`*.db`) chứa dữ liệu cá nhân: không commit, phải có sao lưu.
 - Trước mỗi commit: chạy `git status` và xem diff. Nếu lỡ lộ secret: **reset token hoặc key ngay**, vì xoá khỏi lịch sử Git là chưa đủ.
 - Dữ liệu gửi sang Claude API phải ở mức tối thiểu. Tính năng AI là tuỳ chọn và tắt được.
